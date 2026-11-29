@@ -2,6 +2,8 @@
 
 For the owner, who edits the existing project at **<https://shamsuzzamansadi.itch.io/dagon>**, uploads the files and submits to the jam (M7 plan §3, as approved on 2026-11-27: [record](../../evidence/m7/plan-approval-2026-11-27.md)). Everything here is ready to paste. The build is **`v0.2.0-alpha.2`, published from `b271316`,** the default jam build.
 
+**State on 2026-11-29:** the page is public with all three downloads; the jam submission is blocked, because the Game Off form refuses a page whose draft predates the jam; the jam-entry URL is pending ([record](../../evidence/m7/itch-page-and-submission-2026-11-29.md)).
+
 **What could not be checked from here:** itch.io refuses automated reading (jam.md §1), so the field names below follow itch's usual edit page and may differ a little. The jam behind <https://itch.io/jam/417834/add-game> is the owner's link, and was not opened here.
 
 ## 1. The edit page, field by field

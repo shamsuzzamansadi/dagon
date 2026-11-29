@@ -7,8 +7,8 @@ Filled in by the developer as recordings arrive, by the method in [measurement.m
 | | Player 1 | Player 2 |
 |---|---|---|
 | Kit sent | Not yet recorded | Not yet recorded |
-| Recording received | No | No |
-| Answers received | No | No |
+| Recording received | No, as of 2026-11-29 15:30 UTC | No, as of 2026-11-29 15:30 UTC |
+| Answers received | No, as of 2026-11-29 15:30 UTC | No, as of 2026-11-29 15:30 UTC |
 | Measured | No | No |
 
 ## The scripted route on the published package (not a playtest)

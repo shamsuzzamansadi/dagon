@@ -34,6 +34,7 @@ Our internal submission target remains **2026-11-29 21:37 UTC**.
 
 | Topic | Status |
 |---|---|
+| **Submitting the existing itch.io page** | **Blocked, as of 2026-11-29:** the Game Off submission form refuses <https://shamsuzzamansadi.itch.io/dagon> because its draft was created before the jam, in the owner's words ([record](evidence/m7/itch-page-and-submission-2026-11-29.md)). The page itself is public. Open, for the owner |
 | Final wording of the AI question on the submission form | Seen only when the form is filled in. Answer it accurately from §5. Do not anticipate the options. |
 | Any other change on the FAQ page | The owner should glance at the FAQ again at M7 before submitting, because this environment cannot read it. |
 
