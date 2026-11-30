@@ -2,6 +2,8 @@
 
 For the owner, who edits the existing project at **<https://shamsuzzamansadi.itch.io/dagon>**, uploads the files and submits to the jam (M7 plan §3, as approved on 2026-11-27: [record](../../evidence/m7/plan-approval-2026-11-27.md)). Everything here is ready to paste. The build is **`v0.2.0-alpha.2`, published from `b271316`,** the default jam build.
 
+**Submitted on 2026-11-30:** the jam entry <https://itch.io/jam/game-off-2026/rate/5483640> links to a newer page, <https://shamsuzzamansadi.itch.io/dagon-beneath-the-black-tide>, with the same three downloads; the page below, `…/dagon`, answered 404 that day ([record](../../evidence/m7/jam-submission-2026-11-30.md)).
+
 **State on 2026-11-29:** the page is public with all three downloads; the jam submission is blocked, because the Game Off form refuses a page whose draft predates the jam; the jam-entry URL is pending ([record](../../evidence/m7/itch-page-and-submission-2026-11-29.md)).
 
 **What could not be checked from here:** itch.io refuses automated reading (jam.md §1), so the field names below follow itch's usual edit page and may differ a little. The jam behind <https://itch.io/jam/417834/add-game> is the owner's link, and was not opened here.
