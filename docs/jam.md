@@ -34,7 +34,7 @@ Our internal submission target remains **2026-11-29 21:37 UTC**.
 
 | Topic | Status |
 |---|---|
-| **Submitting the existing itch.io page** | **Blocked, as of 2026-11-29:** the Game Off submission form refuses <https://shamsuzzamansadi.itch.io/dagon> because its draft was created before the jam, in the owner's words ([record](evidence/m7/itch-page-and-submission-2026-11-29.md)). The page itself is public. Open, for the owner |
+| **The submission** | **Submitted on 2026-11-30, with `v0.2.0-alpha.2`:** <https://itch.io/jam/game-off-2026/rate/5483640>, linking to <https://shamsuzzamansadi.itch.io/dagon-beneath-the-black-tide> ([record](evidence/m7/jam-submission-2026-11-30.md)). On 2026-11-29 the form had refused the first page, <https://shamsuzzamansadi.itch.io/dagon>, because its draft was created before the jam ([record](evidence/m7/itch-page-and-submission-2026-11-29.md)). Resolved |
 | Final wording of the AI question on the submission form | Seen only when the form is filled in. Answer it accurately from §5. Do not anticipate the options. |
 | Any other change on the FAQ page | The owner should glance at the FAQ again at M7 before submitting, because this environment cannot read it. |
 
