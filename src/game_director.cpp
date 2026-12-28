@@ -13,7 +13,6 @@
 #include <godot_cpp/core/print_string.hpp>
 
 #include <algorithm>
-#include <cmath>
 #include <limits>
 
 using namespace godot;
@@ -67,6 +66,9 @@ void GameDirector::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_in_final_sequence"), &GameDirector::is_in_final_sequence);
 	ClassDB::bind_method(D_METHOD("set_start_beat", "beat"), &GameDirector::set_start_beat);
 	ClassDB::bind_method(D_METHOD("get_start_beat"), &GameDirector::get_start_beat);
+	ClassDB::bind_method(D_METHOD("set_start_waypoint", "waypoint"), &GameDirector::set_start_waypoint);
+	ClassDB::bind_method(D_METHOD("get_start_waypoint"), &GameDirector::get_start_waypoint);
+	ClassDB::bind_method(D_METHOD("get_waypoint"), &GameDirector::get_waypoint);
 	ClassDB::bind_method(D_METHOD("fade_in"), &GameDirector::fade_in);
 	ClassDB::bind_method(D_METHOD("wake"), &GameDirector::wake);
 	ClassDB::bind_method(D_METHOD("show_notice", "text"), &GameDirector::show_notice);
@@ -80,8 +82,6 @@ void GameDirector::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_recovery_pending"), &GameDirector::is_recovery_pending);
 	ClassDB::bind_method(D_METHOD("get_flee_elapsed"), &GameDirector::get_flee_elapsed);
 	ClassDB::bind_method(D_METHOD("get_tide_front"), &GameDirector::get_tide_front);
-	ClassDB::bind_method(D_METHOD("is_crossing_lowered"), &GameDirector::is_crossing_lowered);
-	ClassDB::bind_method(D_METHOD("is_crossing_moving"), &GameDirector::is_crossing_moving);
 	ClassDB::bind_method(D_METHOD("haptic_cue", "cue"), &GameDirector::haptic_cue);
 
 #define DAGON_BIND_PATH(m_name, m_type)                                                  \
@@ -101,11 +101,14 @@ void GameDirector::_bind_methods() {
 	DAGON_BIND_PATH(mural_path, "Interactable");
 	DAGON_BIND_PATH(background_path, "AnimationPlayer");
 	DAGON_BIND_PATH(tide_path, "Node2D");
-	DAGON_BIND_PATH(crossing_path, "Node2D");
-	DAGON_BIND_PATH(crossing_trigger_path, "Interactable");
-	DAGON_BIND_PATH(crossing_weight_path, "Node2D");
-	DAGON_BIND_PATH(crossing_sound_path, "AudioStreamPlayer2D");
 	DAGON_BIND_PATH(breath_path, "AudioStreamPlayer2D");
+	DAGON_BIND_PATH(salvage_path, "SalvageSite");
+	DAGON_BIND_PATH(balance_path, "SeabedBalance");
+	DAGON_BIND_PATH(temple_path, "TempleWaters");
+	DAGON_BIND_PATH(rite_path, "ProcessionRite");
+	DAGON_BIND_PATH(panels_path, "MuralPanels");
+	DAGON_BIND_PATH(hall_trigger_path, "StoryTrigger");
+	DAGON_BIND_PATH(parapet_path, "CollisionObject2D");
 
 #undef DAGON_BIND_PATH
 
@@ -139,22 +142,18 @@ void GameDirector::_bind_methods() {
 	DAGON_BIND_FLOAT(tide_start_x);
 	DAGON_BIND_FLOAT(tide_speed);
 	DAGON_BIND_FLOAT(tide_delay);
+	DAGON_BIND_FLOAT(tide_max_lead);
 	DAGON_BIND_FLOAT(flee_look_ahead);
-	DAGON_BIND_FLOAT(crossing_raised_rotation);
-	DAGON_BIND_FLOAT(crossing_lower_seconds);
-	DAGON_BIND_FLOAT(crossing_fall_seconds);
-	ClassDB::bind_method(D_METHOD("set_crossing_weight_rest", "value"), &GameDirector::set_crossing_weight_rest);
-	ClassDB::bind_method(D_METHOD("get_crossing_weight_rest"), &GameDirector::get_crossing_weight_rest);
-	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "crossing_weight_rest"), "set_crossing_weight_rest", "get_crossing_weight_rest");
 
 #undef DAGON_BIND_FLOAT
 
+
+	ClassDB::bind_method(D_METHOD("set_waypoint_marks", "paths"), &GameDirector::set_waypoint_marks);
+	ClassDB::bind_method(D_METHOD("get_waypoint_marks"), &GameDirector::get_waypoint_marks);
+	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "waypoint_marks"), "set_waypoint_marks", "get_waypoint_marks");
 	ClassDB::bind_method(D_METHOD("set_breath_streams", "streams"), &GameDirector::set_breath_streams);
 	ClassDB::bind_method(D_METHOD("get_breath_streams"), &GameDirector::get_breath_streams);
 	ADD_PROPERTY(PropertyInfo(Variant::ARRAY, "breath_streams"), "set_breath_streams", "get_breath_streams");
-	ClassDB::bind_method(D_METHOD("set_crossing_line", "id"), &GameDirector::set_crossing_line);
-	ClassDB::bind_method(D_METHOD("get_crossing_line"), &GameDirector::get_crossing_line);
-	ADD_PROPERTY(PropertyInfo(Variant::STRING_NAME, "crossing_line"), "set_crossing_line", "get_crossing_line");
 	ClassDB::bind_method(D_METHOD("set_idle_speeds", "speeds"), &GameDirector::set_idle_speeds);
 	ClassDB::bind_method(D_METHOD("get_idle_speeds"), &GameDirector::get_idle_speeds);
 	ADD_PROPERTY(PropertyInfo(Variant::PACKED_FLOAT32_ARRAY, "idle_speeds"), "set_idle_speeds", "get_idle_speeds");
@@ -194,20 +193,20 @@ void GameDirector::_ready() {
 	monolith_gate_.set(monolith_gate_path_.is_empty() ? nullptr : get_node<CollisionObject2D>(monolith_gate_path_));
 	rockfall_.set(rockfall_path_.is_empty() ? nullptr : get_node<CollisionObject2D>(rockfall_path_));
 	tide_node_.set(tide_path_.is_empty() ? nullptr : get_node<Node2D>(tide_path_));
-	crossing_.set(crossing_path_.is_empty() ? nullptr : get_node<Node2D>(crossing_path_));
-	crossing_sound_.set(crossing_sound_path_.is_empty() ? nullptr : get_node<AudioStreamPlayer2D>(crossing_sound_path_));
 	breath_.set(breath_path_.is_empty() ? nullptr : get_node<AudioStreamPlayer2D>(breath_path_));
-	if (Node2D *crossing = crossing_.get()) {
-		set_crossing_angle(crossing, crossing_raised_rotation_);
+	salvage_.set(salvage_path_.is_empty() ? nullptr : get_node<SalvageSite>(salvage_path_));
+	balance_.set(balance_path_.is_empty() ? nullptr : get_node<SeabedBalance>(balance_path_));
+	temple_.set(temple_path_.is_empty() ? nullptr : get_node<TempleWaters>(temple_path_));
+	rite_.set(rite_path_.is_empty() ? nullptr : get_node<ProcessionRite>(rite_path_));
+	panels_.set(panels_path_.is_empty() ? nullptr : get_node<MuralPanels>(panels_path_));
+	if (TempleWaters *temple = temple_.get()) {
+		temple->connect("solved", callable_mp(this, &GameDirector::on_temple_solved));
 	}
-	crossing_weight_.set(crossing_weight_path_.is_empty() ? nullptr : get_node<Node2D>(crossing_weight_path_));
-	if (!crossing_trigger_path_.is_empty()) {
-		if (Interactable *trigger = get_node<Interactable>(crossing_trigger_path_)) {
-			crossing_trigger_.set(trigger);
-			trigger->connect("interacted", callable_mp(this, &GameDirector::on_crossing_trigger));
-		} else {
-			ERR_PRINT("GameDirector: crossing_trigger_path does not point to an Interactable.");
-		}
+	if (MuralPanels *panels = panels_.get()) {
+		panels->connect("made_whole", callable_mp(this, &GameDirector::on_mural_whole));
+	}
+	if (StoryTrigger *hall = hall_trigger_path_.is_empty() ? nullptr : get_node<StoryTrigger>(hall_trigger_path_)) {
+		hall->connect("triggered", callable_mp(this, &GameDirector::on_hall_trigger));
 	}
 	puzzle_.set(puzzle_path_.is_empty() ? nullptr : get_node<PuzzleController>(puzzle_path_));
 	mural_.set(mural_path_.is_empty() ? nullptr : get_node<Interactable>(mural_path_));
@@ -279,6 +278,11 @@ void GameDirector::restore_start_beat() {
 	for (int reached = 0; reached <= start_beat_; reached++) {
 		apply_outcome(static_cast<core::Beat>(reached));
 	}
+	const core::Waypoint waypoint = static_cast<core::Waypoint>(start_waypoint_);
+	if (core::belongs_to(waypoint, beat)) {
+		waypoint_ = waypoint;
+		restore_waypoint(waypoint);
+	}
 	for (const NodeRef<StoryTrigger> &reference : story_triggers_) {
 		StoryTrigger *trigger = reference.get();
 		if (trigger == nullptr) {
@@ -300,9 +304,8 @@ void GameDirector::restore_start_beat() {
 	play_atmosphere(beat, true);
 	play_breath(beat);
 	PlayerController *player = player_.get();
-	const std::size_t index = static_cast<std::size_t>(start_beat_);
-	if (start_beat_ > 0 && player != nullptr && index < checkpoints_.size()) {
-		if (const Marker2D *checkpoint = checkpoints_[index].get()) {
+	if (start_beat_ > 0 && player != nullptr) {
+		if (const Marker2D *checkpoint = active_mark()) {
 			player->teleport(checkpoint->get_global_position());
 		}
 	}
@@ -350,13 +353,15 @@ void GameDirector::_process(double p_delta) {
 // The consequence is decided here, in code: the water's picture only follows it, so a missing one changes nothing.
 void GameDirector::update_flee(double p_delta) {
 	flee_elapsed_ += p_delta;
-	const float front = core::tide_front(tide_, flee_elapsed_);
-	if (Node2D *tide = tide_node_.get()) {
-		tide->set_global_position(Vector2(front, tide->get_global_position().y));
-	}
 	const PlayerController *player = player_.get();
 	const float sailor_x = player != nullptr ? static_cast<float>(player->get_global_position().x) : -std::numeric_limits<float>::infinity();
-	const core::FleeEnd end = core::flee_end(tide_, flee_elapsed_, sailor_x, flee_timeout_);
+	if (player != nullptr) {
+		tide_front_ = core::follow_front(tide_, flee_elapsed_, p_delta, tide_front_, sailor_x);
+	}
+	if (Node2D *tide = tide_node_.get()) {
+		tide->set_global_position(Vector2(tide_front_, tide->get_global_position().y));
+	}
+	const core::FleeEnd end = core::flee_end(tide_, flee_elapsed_, tide_front_, sailor_x, flee_timeout_);
 	if (end == core::FleeEnd::None) {
 		return;
 	}
@@ -378,7 +383,7 @@ void GameDirector::_physics_process(double p_delta) {
 	if (Engine::get_singleton()->is_editor_hint()) {
 		return;
 	}
-	update_crossing(p_delta);
+	(void)p_delta;
 	// Starting a cinematic clears the flag, so this can never run during one.
 	if (!recheck_pending_) {
 		return;
@@ -463,137 +468,6 @@ void GameDirector::on_background_trigger(const StringName &p_trigger_id) {
 	background->play(p_trigger_id);
 }
 
-// The stone pushed off the ledge lands on the slab's raised end, and its weight brings the slab down level. It stays
-// down, and nothing is saved: from the Monolith on, the world is rebuilt with it down, as everyone who got there
-// crossed it.
-void GameDirector::on_crossing_trigger(const StringName &p_interaction_id) {
-	(void)p_interaction_id;
-	lower_crossing(false);
-}
-
-void GameDirector::lower_crossing(bool p_instant) {
-	if (Interactable *trigger = crossing_trigger_.get()) {
-		trigger->set_enabled(false);
-	}
-	Node2D *crossing = crossing_.get();
-	if (p_instant) {
-		crossing_lowered_ = true;
-		crossing_moving_ = false;
-		crossing_falling_ = false;
-		if (crossing != nullptr) {
-			set_crossing_angle(crossing, 0.0f);
-		}
-		release_crossing_weight();
-		rest_crossing_weight();
-		return;
-	}
-	// Already down, or on its way: a second push changes nothing, and plays nothing.
-	if (crossing_lowered_) {
-		return;
-	}
-	crossing_lowered_ = true;
-	print_verbose("dagon: crossing lowered");
-	release_crossing_weight();
-	if (crossing == nullptr || crossing_lower_seconds_ <= 0.0f) {
-		if (crossing != nullptr) {
-			set_crossing_angle(crossing, 0.0f);
-		}
-		rest_crossing_weight();
-		return;
-	}
-	crossing_moving_ = true;
-	crossing_elapsed_ = 0.0;
-	crossing_falling_ = crossing_weight_.get() != nullptr && crossing_fall_seconds_ > 0.0f;
-	if (AudioStreamPlayer2D *sound = crossing_sound_.get()) {
-		sound->play();
-	}
-	if (Hud *hud = hud_.get(); hud != nullptr && !crossing_line_.is_empty()) {
-		hud->say(crossing_line_);
-	}
-}
-
-// Once pushed, the stone is only a picture: nothing stands on it and nothing is stopped by it.
-void GameDirector::release_crossing_weight() {
-	Node2D *weight = crossing_weight_.get();
-	if (weight == nullptr) {
-		return;
-	}
-	crossing_weight_from_ = weight->get_global_position();
-	if (CollisionObject2D *body = Object::cast_to<CollisionObject2D>(weight)) {
-		body->set_collision_layer(0);
-		body->set_collision_mask(0);
-	}
-}
-
-void GameDirector::rest_crossing_weight() {
-	Node2D *weight = crossing_weight_.get();
-	const Node2D *crossing = crossing_.get();
-	if (weight != nullptr && crossing != nullptr) {
-		weight->set_global_position(crossing_point(crossing_angle_, crossing_weight_rest_));
-	}
-}
-
-void GameDirector::set_crossing_angle(Node2D *p_crossing, float p_angle) {
-	crossing_angle_ = p_angle;
-	p_crossing->set_rotation(p_angle);
-}
-
-// Where a point on the slab is at a given angle. Worked out rather than read back: a body synced to physics reports
-// its old transform until the next physics step.
-Vector2 GameDirector::crossing_point(float p_rotation, const Vector2 &p_local) const {
-	const Node2D *crossing = crossing_.get();
-	if (crossing == nullptr) {
-		return p_local;
-	}
-	Transform2D parent;
-	if (const CanvasItem *above = Object::cast_to<CanvasItem>(crossing->get_parent())) {
-		parent = above->get_global_transform();
-	}
-	return (parent * Transform2D(p_rotation, crossing->get_position())).xform(p_local);
-}
-
-void GameDirector::update_crossing(double p_delta) {
-	if (!crossing_moving_) {
-		return;
-	}
-	crossing_elapsed_ += p_delta;
-	Node2D *crossing = crossing_.get();
-	Node2D *weight = crossing_weight_.get();
-	if (crossing_falling_) {
-		// Off the ledge and down onto the raised end, faster as it falls.
-		const double t = std::clamp(crossing_elapsed_ / static_cast<double>(crossing_fall_seconds_), 0.0, 1.0);
-		if (weight != nullptr && crossing != nullptr) {
-			const Vector2 to = crossing_point(crossing_raised_rotation_, crossing_weight_rest_);
-			const float x = crossing_weight_from_.x + (to.x - crossing_weight_from_.x) * static_cast<float>(t);
-			const float y = crossing_weight_from_.y + (to.y - crossing_weight_from_.y) * static_cast<float>(t * t);
-			weight->set_global_position(Vector2(x, y));
-			weight->set_rotation(static_cast<float>(t * 2.0));
-		}
-		if (t < 1.0) {
-			return;
-		}
-		crossing_falling_ = false;
-		crossing_elapsed_ = 0.0;
-		if (CameraRig *camera = camera_rig_.get()) {
-			camera->add_trauma(0.25f);
-		}
-		return;
-	}
-	const double t = std::clamp(crossing_elapsed_ / static_cast<double>(crossing_lower_seconds_), 0.0, 1.0);
-	// Slow to start, then down hard: something heavy giving way.
-	const double eased = t * t;
-	if (crossing != nullptr) {
-		set_crossing_angle(crossing, static_cast<float>(static_cast<double>(crossing_raised_rotation_) * (1.0 - eased)));
-	}
-	rest_crossing_weight();
-	if (t >= 1.0) {
-		crossing_moving_ = false;
-		if (CameraRig *camera = camera_rig_.get()) {
-			camera->add_trauma(0.45f);
-		}
-	}
-}
-
 void GameDirector::play_breath(core::Beat p_beat) {
 	const int index = static_cast<int>(p_beat);
 	if (PlayerController *player = player_.get(); player != nullptr && index < idle_speeds_.size()) {
@@ -656,6 +530,7 @@ void GameDirector::consume_trigger(core::Event p_event) {
 }
 
 void GameDirector::enter_beat(core::Beat p_beat) {
+	waypoint_ = core::Waypoint::None;
 	play_breath(p_beat);
 	print_verbose("dagon: beat=", core::beat_name(p_beat));
 	emit_signal("beat_changed", static_cast<int>(p_beat));
@@ -695,10 +570,24 @@ void GameDirector::enter_beat(core::Beat p_beat) {
 
 void GameDirector::apply_outcome(core::Beat p_beat) {
 	switch (p_beat) {
+		case core::Beat::Abyss:
+			// Nobody gets past the wreckage without the spar down and the brass in hand.
+			if (SalvageSite *salvage = salvage_.get(); salvage != nullptr && !salvage->has_brass()) {
+				salvage->restore_done();
+			}
+			break;
 		case core::Beat::Monolith:
-			lower_crossing(true);
+			restore_waypoint(core::Waypoint::Gallery);
+			if (ProcessionRite *rite = rite_.get(); rite != nullptr && !rite->is_taken()) {
+				rite->restore_taken();
+			}
 			break;
 		case core::Beat::Awakened:
+			restore_waypoint(core::Waypoint::Mural);
+			// What was three broken squares is one image now.
+			if (MuralPanels *panels = panels_.get()) {
+				panels->set_visible(false);
+			}
 			open_gate();
 			if (PuzzleController *puzzle = puzzle_.get()) {
 				puzzle->restore_solved();
@@ -721,6 +610,14 @@ void GameDirector::apply_outcome(core::Beat p_beat) {
 				player->face(-1);
 			}
 			bring_down_rockfall();
+			bring_down_parapet();
+			if (SeabedBalance *balance = balance_.get()) {
+				balance->flood();
+			}
+			if (TempleWaters *temple = temple_.get()) {
+				temple->flood();
+			}
+			tide_front_ = core::tide_front(tide_, 0.0);
 			if (Node2D *tide = tide_node_.get()) {
 				tide->set_global_position(Vector2(core::tide_front(tide_, 0.0), tide->get_global_position().y));
 				tide->set_visible(true);
@@ -731,10 +628,69 @@ void GameDirector::apply_outcome(core::Beat p_beat) {
 			}
 			break;
 		case core::Beat::Shore:
-		case core::Beat::Abyss:
 		case core::Beat::Witness:
 		case core::Beat::Ended:
 			break;
+	}
+}
+
+void GameDirector::restore_waypoint(core::Waypoint p_waypoint) {
+	if (p_waypoint >= core::Waypoint::Hall) {
+		if (SeabedBalance *balance = balance_.get(); balance != nullptr && !balance->is_open()) {
+			balance->restore_open();
+		}
+	}
+	if (p_waypoint >= core::Waypoint::Gallery) {
+		if (TempleWaters *temple = temple_.get(); temple != nullptr && !temple->is_solved()) {
+			temple->restore_solved();
+		}
+	}
+	if (p_waypoint >= core::Waypoint::Mural) {
+		if (MuralPanels *panels = panels_.get(); panels != nullptr && !panels->is_fixed()) {
+			panels->restore_whole();
+		}
+	}
+}
+
+// Forward only, and only in its own beat. It is saved like a beat's own checkpoint.
+void GameDirector::reach_waypoint(core::Waypoint p_waypoint) {
+	if (p_waypoint <= waypoint_ || !core::belongs_to(p_waypoint, progress_.beat())) {
+		return;
+	}
+	waypoint_ = p_waypoint;
+	print_verbose("dagon: waypoint=", core::waypoint_name(p_waypoint));
+	emit_signal("checkpoint_reached", static_cast<int>(progress_.beat()));
+}
+
+void GameDirector::on_hall_trigger(const StringName &p_trigger_id) {
+	(void)p_trigger_id;
+	reach_waypoint(core::Waypoint::Hall);
+}
+
+void GameDirector::on_temple_solved() {
+	reach_waypoint(core::Waypoint::Gallery);
+}
+
+void GameDirector::on_mural_whole() {
+	reach_waypoint(core::Waypoint::Mural);
+}
+
+const Marker2D *GameDirector::active_mark() const {
+	const int waypoint = static_cast<int>(waypoint_) - 1;
+	if (waypoint >= 0 && waypoint < waypoint_mark_paths_.size()) {
+		if (const Marker2D *mark = Object::cast_to<Marker2D>(get_node_or_null(waypoint_mark_paths_[waypoint]))) {
+			return mark;
+		}
+	}
+	const std::size_t index = static_cast<std::size_t>(get_active_checkpoint());
+	return index < checkpoints_.size() ? checkpoints_[index].get() : nullptr;
+}
+
+void GameDirector::bring_down_parapet() {
+	CollisionObject2D *parapet = parapet_path_.is_empty() ? nullptr : Object::cast_to<CollisionObject2D>(get_node_or_null(parapet_path_));
+	if (parapet != nullptr) {
+		parapet->set_deferred("collision_layer", 0);
+		parapet->set_visible(false);
 	}
 }
 
@@ -912,12 +868,8 @@ bool GameDirector::is_safe_to_save() const {
 
 void GameDirector::restart_checkpoint() {
 	PlayerController *player = player_.get();
-	const std::size_t index = static_cast<std::size_t>(get_active_checkpoint());
-	if (player == nullptr || index >= checkpoints_.size()) {
-		return;
-	}
-	const Marker2D *checkpoint = checkpoints_[index].get();
-	if (checkpoint == nullptr) {
+	const Marker2D *checkpoint = active_mark();
+	if (player == nullptr || checkpoint == nullptr) {
 		return;
 	}
 	player->teleport(checkpoint->get_global_position());

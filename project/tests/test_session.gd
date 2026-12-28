@@ -66,6 +66,21 @@ func _hold(h, key: Key, frames: int) -> void:
 
 
 ## The reported defect, played the way a person plays it: no teleports, no direct calls, real key events.
+## Over the rock to the fish, holding the walk and hopping where he is stopped.
+func _walk_to_the_fish(h) -> void:
+	h.send(h.key_event(KEY_D, true))
+	for i in 300:
+		if _player(h).global_position.x >= 280.0:
+			break
+		if _player(h).is_on_wall() and _player(h).is_on_floor():
+			h.send(h.key_event(KEY_SPACE, true))
+			await h.steps(12)
+			h.send(h.key_event(KEY_SPACE, false))
+		await h.steps(1)
+	h.send(h.key_event(KEY_D, false))
+	await h.steps(8)
+
+
 func test_examine_works_through_normal_play_at_the_boat_and_the_fish(h) -> void:
 	await _setup(h)
 	var boat: Node = h.fixture.get_node("World/Props/Lifeboat")
@@ -77,7 +92,7 @@ func test_examine_works_through_normal_play_at_the_boat_and_the_fish(h) -> void:
 	await h.tap_key(KEY_E)
 	h.check(_caption(h).visible and _caption(h).text == boat.caption, "pressing E at the boat shows '%s'" % _caption(h).text)
 
-	await _hold(h, KEY_D, 22)
+	await _walk_to_the_fish(h)
 	h.check(_prompt(h).visible, "no prompt at the fish, at x=%.0f" % _player(h).global_position.x)
 	await h.wait_until(fish.is_available, 30, "the fish to be available")
 	await h.tap_key(KEY_E)
@@ -115,7 +130,7 @@ func test_examine_follows_a_rebound_key_at_the_boat_and_the_fish(h) -> void:
 	h.check(not _caption(h).visible, "the old key still examines")
 	await h.tap_key(KEY_J)
 	h.check(_caption(h).visible, "the new key does not examine at the boat")
-	await _hold(h, KEY_D, 22)
+	await _walk_to_the_fish(h)
 	h.check(_prompt(h).text == "[J] Examine", "at the fish the prompt reads '%s'" % _prompt(h).text)
 	var fish: Node = h.fixture.get_node("World/Props/FishNearRock")
 	await h.wait_until(fish.is_available, 30, "the fish to be available")

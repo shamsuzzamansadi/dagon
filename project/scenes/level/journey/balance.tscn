@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/journey/pillar.png" id="t_pillar"]
+[ext_resource type="Texture2D" path="res://assets/journey/sill.png" id="t_sill"]
+[ext_resource type="Texture2D" path="res://assets/journey/beam.png" id="t_beam"]
+[ext_resource type="Texture2D" path="res://assets/journey/boulder.png" id="t_boulder"]
+[ext_resource type="Texture2D" path="res://assets/journey/under_door.png" id="t_under_door"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/slab_fall.ogg" id="a_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/gate_open.ogg" id="a_gate"]
+
+[sub_resource type="RectangleShape2D" id="box_14x14"]
+size = Vector2(14, 14)
+
+[node name="Balance" type="SeabedBalance"]
+
+[node name="Pillar" type="Sprite2D" parent="."]
+position = Vector2(2201, 7)
+texture = ExtResource("t_pillar")
+centered = false
+
+[node name="Sill" type="Node2D" parent="."]
+
+[node name="Drawn" type="Sprite2D" parent="Sill"]
+position = Vector2(2258, 42)
+texture = ExtResource("t_sill")
+centered = false
+
+[node name="Beam" type="AnimatableBody2D" parent="."]
+position = Vector2(2214, 4)
+collision_layer = 1
+collision_mask = 0
+rotation = 0.53
+
+[node name="Shape" type="CollisionPolygon2D" parent="Beam"]
+polygon = PackedVector2Array(-66, -4, 66, -4, 66, 4, -66, 4)
+
+[node name="Drawn" type="Sprite2D" parent="Beam"]
+position = Vector2(-66, -4)
+texture = ExtResource("t_beam")
+centered = false
+
+[node name="NearStone" type="Node2D" parent="."]
+position = Vector2(2133, -66)
+
+[node name="Drawn" type="Sprite2D" parent="NearStone"]
+position = Vector2(-9, -9)
+texture = ExtResource("t_boulder")
+centered = false
+
+[node name="Push" type="Interactable" parent="NearStone"]
+position = Vector2(0, -4)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"near_stone"
+prompt = "Push the stone off"
+
+[node name="Shape" type="CollisionShape2D" parent="NearStone/Push"]
+shape = SubResource("box_14x14")
+
+[node name="FarStone" type="Node2D" parent="."]
+position = Vector2(2304, -58)
+
+[node name="Drawn" type="Sprite2D" parent="FarStone"]
+position = Vector2(-9, -9)
+texture = ExtResource("t_boulder")
+centered = false
+
+[node name="Push" type="Interactable" parent="FarStone"]
+position = Vector2(0, -4)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"far_stone"
+prompt = "Push the stone off"
+
+[node name="Shape" type="CollisionShape2D" parent="FarStone/Push"]
+shape = SubResource("box_14x14")
+
+[node name="Door" type="StaticBody2D" parent="."]
+position = Vector2(2122, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Door"]
+polygon = PackedVector2Array(-4, 14, 4, 14, 4, 49, -4, 49)
+
+[node name="Drawn" type="Sprite2D" parent="Door"]
+position = Vector2(-5, 0)
+texture = ExtResource("t_under_door")
+centered = false
+offset = Vector2(0, 16)
+
+[node name="Rising" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.11, 0.227, 0.251, 0.85)
+polygon = PackedVector2Array(2126, 10, 2281, 10, 2281, 48, 2126, 48)
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(2214, 4)
+stream = ExtResource("a_fall")
+bus = &"Effects"
+
+[node name="DoorSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(2126, 30)
+stream = ExtResource("a_gate")
+bus = &"Effects"

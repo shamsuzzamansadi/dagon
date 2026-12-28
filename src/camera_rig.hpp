@@ -46,6 +46,17 @@ public:
 	void set_trauma_decay(float p_value) { trauma_decay_ = p_value; }
 	float get_trauma_decay() const { return trauma_decay_; }
 
+	// Below deep_from_y the view goes down with him, as far as deep_bottom. 0 for a level with nothing below it.
+	void set_deep_from_y(float p_value) { deep_from_y_ = p_value; }
+	float get_deep_from_y() const { return deep_from_y_; }
+	void set_deep_bottom(float p_value) { deep_bottom_ = p_value; }
+	float get_deep_bottom() const { return deep_bottom_; }
+	// Between these two the view also dips by this much, for a place whose bottom matters as much as its top.
+	void set_dip_zone(const godot::Vector2 &p_value) { dip_zone_ = p_value; }
+	godot::Vector2 get_dip_zone() const { return dip_zone_; }
+	void set_dip(float p_value) { dip_ = p_value; }
+	float get_dip() const { return dip_; }
+
 protected:
 	static void _bind_methods();
 
@@ -53,6 +64,8 @@ private:
 	godot::Vector2 desired_offset(const godot::Node2D &p_target) const;
 	void place_locked(const godot::Node2D &p_target, float p_delta);
 	void update_shake(float p_delta);
+	void set_depth_limits();
+	void update_depth(const godot::Node2D &p_target, float p_delta);
 
 	godot::NodePath target_path_;
 	NodeRef<godot::Node2D> target_;
@@ -64,6 +77,13 @@ private:
 	bool pixel_lock_ = true;
 	float lock_speed_ = 2.5f;
 	godot::Vector2 locked_offset_;
+
+	float deep_from_y_ = 0.0f;
+	float deep_bottom_ = 0.0f;
+	godot::Vector2 dip_zone_;
+	float dip_ = 0.0f;
+	float depth_ = 0.0f;
+	bool depth_started_ = false;
 
 	float max_shake_ = 8.0f;
 	float trauma_decay_ = 0.8f;

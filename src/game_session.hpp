@@ -25,6 +25,9 @@ public:
 
 	// Set by the main menu before this node enters the tree. It never reads the save itself.
 	void set_start(int p_beat, bool p_persisted, bool p_show_intro);
+	// The checkpoint inside that beat which the save held, or none.
+	void set_start_waypoint(int p_waypoint);
+	int get_session_waypoint() const { return session_waypoint_; }
 	// A new game, straight from the prologue: the first world opens on him getting up. Never a rebuilt world.
 	void set_waking(bool p_waking) { waking_ = p_waking; }
 	bool is_waking() const { return waking_; }
@@ -38,7 +41,7 @@ public:
 
 	// Tries the write again if the latest checkpoint is not on disk. True if it is on disk now.
 	bool retry_save();
-	bool is_checkpoint_saved() const { return persisted_beat_ == session_beat_; }
+	bool is_checkpoint_saved() const { return persisted_beat_ == session_beat_ && persisted_waypoint_ == session_waypoint_; }
 	bool has_any_save() const { return persisted_beat_ >= 0; }
 
 	// Whether quitting now loses a final sequence that will play again.
@@ -73,6 +76,8 @@ private:
 	NodeRef<godot::Node> world_;
 	NodeRef<GameDirector> director_;
 	int session_beat_ = 0;
+	int session_waypoint_ = 0;
+	int persisted_waypoint_ = 0;
 	int persisted_beat_ = -1; // None yet.
 	bool show_intro_ = false;
 	bool waking_ = false;

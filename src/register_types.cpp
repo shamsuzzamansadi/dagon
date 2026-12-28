@@ -5,10 +5,16 @@
 #include "interactable.hpp"
 #include "interactor.hpp"
 #include "menu_controller.hpp"
+#include "mural_panels.hpp"
 #include "player_controller.hpp"
+#include "procession_rite.hpp"
 #include "puzzle_controller.hpp"
+#include "salvage_site.hpp"
+#include "seabed_balance.hpp"
 #include "settings_menu.hpp"
+#include "stage.hpp"
 #include "story_trigger.hpp"
+#include "temple_waters.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
@@ -52,6 +58,12 @@ void initialize_dagon(ModuleInitializationLevel p_level) {
 	GDREGISTER_CLASS(dagon::StoryTrigger);
 	GDREGISTER_CLASS(dagon::Hud);
 	GDREGISTER_CLASS(dagon::PuzzleController);
+	GDREGISTER_ABSTRACT_CLASS(dagon::Stage);
+	GDREGISTER_CLASS(dagon::SalvageSite);
+	GDREGISTER_CLASS(dagon::SeabedBalance);
+	GDREGISTER_CLASS(dagon::TempleWaters);
+	GDREGISTER_CLASS(dagon::ProcessionRite);
+	GDREGISTER_CLASS(dagon::MuralPanels);
 	GDREGISTER_CLASS(dagon::GameDirector);
 	GDREGISTER_CLASS(dagon::GameSession);
 	GDREGISTER_CLASS(dagon::SettingsMenu);

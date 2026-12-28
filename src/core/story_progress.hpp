@@ -27,6 +27,19 @@ enum class Event {
 	FleeTimeout,
 };
 
+// A checkpoint of its own inside a long beat. None is the beat's own start. In the order they are reached.
+enum class Waypoint {
+	None,
+	Hall, // Abyss: in the temple, by the way under the ribs.
+	Gallery, // Abyss: the inner gallery, with the counterweight up.
+	Mural, // Monolith: the image whole again.
+};
+
+// The beat this waypoint belongs to. None belongs to every one.
+bool belongs_to(Waypoint p_waypoint, Beat p_beat);
+const char *waypoint_name(Waypoint p_waypoint);
+std::optional<Waypoint> waypoint_from_name(std::string_view p_name);
+
 std::optional<Event> event_for_trigger(std::string_view p_trigger_id);
 Beat beat_after(Event p_event);
 

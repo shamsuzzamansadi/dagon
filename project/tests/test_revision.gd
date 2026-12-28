@@ -18,10 +18,8 @@ const WITNESS := 4
 const FLEEING := 5
 const ENDED := 6
 const WITNESS_X := 4420.0
-const COLLAPSE_X := 3760.0
-const RIM_X := 2120.0
-const FAR_RIM_X := 2300.0
-const ONE_SHOTS := ["Sound/MusicCave", "Sound/WaterCascade", "Monolith/StoneAccept", "Monolith/StoneReject", "Monolith/GateSound", "Sound/MusicAwaken", "Sound/MusicReveal", "Sound/WaterSurge", "Sound/CreatureCall", "Sound/CreatureTurn", "Sound/HandImpact", "Sound/BodyFall", "Sound/SeaRush", "Sound/RitualDrum", "Crossing/Sound", "Tide/Roar", "Rockfall/SoundNear", "Rockfall/SoundMid", "Rockfall/SoundFar", "Player/Gasp"]
+const COLLAPSE_X := 1700.0
+const ONE_SHOTS := ["Sound/MusicCave", "Sound/WaterCascade", "Monolith/StoneAccept", "Monolith/StoneReject", "Monolith/GateSound", "Sound/MusicAwaken", "Sound/MusicReveal", "Sound/WaterSurge", "Sound/CreatureCall", "Sound/CreatureTurn", "Sound/HandImpact", "Sound/BodyFall", "Sound/SeaRush", "Sound/RitualDrum", "Salvage/Creak", "Salvage/Fall", "Salvage/EyeSound", "Balance/Sound", "Balance/DoorSound", "Temple/TurnSound", "Temple/DoorSound", "Temple/LiftSound", "Rite/SetSound", "Rite/NoSound", "Rite/SealSound", "Monolith/Panels/TurnSound", "Monolith/Panels/BreakSound", "Tide/Roar", "Rockfall/SoundNear", "Rockfall/SoundMid", "Rockfall/SoundFar", "Player/Gasp"]
 
 
 func _world(h, beat := 0) -> Node2D:
@@ -164,145 +162,6 @@ func test_the_story_hangs_together_from_the_prologue_to_the_epilogue(h) -> void:
 	h.check(narration_text("ending.found").contains("boat"), "the rescue does not find him in the boat")
 	h.check(narration_text("ending.innsmouth").contains("town called Innsmouth"), "Innsmouth is not explained")
 	h.check(not narration_text("ending.innsmouth").contains("Last spring"), "the epilogue still says 'last spring'")
-
-
-## ---- The crossing in Act II ----
-
-
-## Holds a direction and hops each time the sailor stands on something, as anyone climbing ledges does.
-func _climb(h, key: Key, reached: Callable, max_frames: int) -> bool:
-	var player := _player(h)
-	h.send(h.key_event(key, true))
-	for i in max_frames:
-		if reached.call():
-			h.send(h.key_event(key, false))
-			return true
-		if player.is_on_floor():
-			h.send(h.key_event(KEY_SPACE, true))
-			await h.steps(16)
-			h.send(h.key_event(KEY_SPACE, false))
-		await h.steps(1)
-	h.send(h.key_event(key, false))
-	return false
-
-
-func _push_in_reach(h) -> bool:
-	return _player(h).get_node("Interactor").get_focus() == h.fixture.get_node("CrossingStone/Push")
-
-
-## Up the ledges to the stone, and push it: it falls on the raised end, and the slab comes down level.
-func _climb_and_push(h) -> bool:
-	await h.stand_at(_player(h), Vector2(1990, -2))
-	var up: bool = await _climb(h, KEY_D, func() -> bool: return _push_in_reach(h), 600)
-	h.check(up, "climbing did not reach the stone, at %s" % _player(h).global_position)
-	await h.tap_key(KEY_E)
-	return _director(h).is_crossing_lowered()
-
-
-func test_the_slab_starts_raised_out_of_reach_and_the_gap_cannot_be_crossed_along_the_ground(h) -> void:
-	var world := await _world(h, ABYSS)
-	var crossing: Node2D = world.get_node("Crossing")
-	var director := _director(h)
-	h.check(not director.is_crossing_lowered(), "the slab starts down")
-	h.check(absf(crossing.rotation - director.crossing_raised_rotation) < 0.001, "the slab starts at %.3f" % crossing.rotation)
-	var near_end: Vector2 = crossing.global_transform * Vector2(-80, -4)
-	h.check(near_end.y < -30.0, "the slab's near end is in reach, at %s" % near_end)
-	# Along the ground, under the ledges and down into the hollow, hopping at everything: no way over.
-	await h.stand_at(_player(h), Vector2(RIM_X - 140.0, -2))
-	var across: bool = await _walk_hopping(h, KEY_D, func() -> bool: return _player(h).global_position.x > FAR_RIM_X + 10.0, 600)
-	h.check(not across, "the gap was crossed without the stone")
-	h.check(not director.is_crossing_lowered(), "walking brought the slab down")
-
-
-func test_climbing_the_ledges_and_pushing_the_stone_brings_the_slab_down_and_it_can_be_crossed(h) -> void:
-	var world := await _world(h, ABYSS)
-	var crossing: Node2D = world.get_node("Crossing")
-	var director := _director(h)
-	h.check(await _climb_and_push(h), "pushing the stone did not bring the slab down")
-	await h.wait_until(func() -> bool: return not director.is_crossing_moving(), 120, "the slab to settle")
-	h.check(absf(crossing.rotation) < 0.001, "the slab is not level: %.3f" % crossing.rotation)
-	var stone: Node2D = world.get_node("CrossingStone")
-	var rest: Vector2 = crossing.global_transform * director.crossing_weight_rest
-	h.check(stone.global_position.distance_to(rest) < 1.0, "the stone is at %s, not on the slab's end at %s" % [stone.global_position, rest])
-	h.check(stone.collision_layer == 0, "the fallen stone still blocks")
-	h.check(not world.get_node("CrossingStone/Push").is_available(), "the stone can be pushed again")
-	var across: bool = await _walk_hopping(h, KEY_D, func() -> bool: return _player(h).global_position.x > FAR_RIM_X + 10.0, 600)
-	h.check(across, "could not cross the lowered slab, stopped at %s" % _player(h).global_position)
-
-
-func test_the_slab_comes_down_once_with_one_sound_and_one_line(h) -> void:
-	var world := await _world(h, ABYSS)
-	var sound: AudioStreamPlayer2D = world.get_node("Crossing/Sound")
-	var hud: Node = world.get_node("Hud")
-	var director := _director(h)
-	await _climb_and_push(h)
-	await h.steps(2)
-	h.check(sound.playing, "the slab came down in silence")
-	h.check(world.get_node("Hud/Caption").visible and world.get_node("Hud/Caption").text.contains("struck the raised end"), "no line as it came down: '%s'" % world.get_node("Hud/Caption").text)
-	await h.wait_until(func() -> bool: return not director.is_crossing_moving(), 120, "the slab to settle")
-	# Pressing again where the stone was, and walking over the slab, change nothing and say nothing.
-	hud.hide_caption()
-	await h.steps(2)
-	sound.stop()
-	await h.tap_key(KEY_E)
-	await h.steps(10)
-	h.check(not sound.playing, "the slab's sound played again")
-	h.check(not world.get_node("Hud/Caption").visible or not world.get_node("Hud/Caption").text.contains("struck"), "the line was said again")
-
-
-## The director's own rule, behind the stone's one-shot prompt: once pushed, a second push, however it arrives, while
-## the slab is on its way down or after it has settled, neither restarts it nor plays it again. No key can send one, as
-## the prompt is gone (M3's breakage, "The slab comes down again for each weight", survived for that reason), so this
-## sends the stone's signal itself.
-func test_a_second_push_from_anywhere_neither_restarts_the_slab_nor_raises_it_again(h) -> void:
-	var world := await _world(h, ABYSS)
-	var crossing: Node2D = world.get_node("Crossing")
-	var sound: AudioStreamPlayer2D = world.get_node("Crossing/Sound")
-	var push: Node = world.get_node("CrossingStone/Push")
-	var director := _director(h)
-	await _climb_and_push(h)
-	var pushed := Engine.get_process_frames()
-	await h.steps(6)
-	push.interacted.emit(push.interaction_id)
-	await h.wait_until(func() -> bool: return not director.is_crossing_moving(), 240, "the slab to settle")
-	var frames := Engine.get_process_frames() - pushed
-	var expected := roundi((director.crossing_fall_seconds + director.crossing_lower_seconds) * 60.0)
-	h.check(frames <= expected + 3, "a second push mid-fall made the slab take %d frames, not %d" % [frames, expected])
-	sound.stop()
-	push.interacted.emit(push.interaction_id)
-	var highest := [0.0]
-	for i in expected + 10:
-		await h.steps(1)
-		highest[0] = maxf(highest[0], absf(crossing.rotation))
-	h.check(highest[0] < 0.001, "a push after it settled raised the slab to %.3f" % highest[0])
-	h.check(not director.is_crossing_moving(), "a push after it settled set the slab moving")
-	h.check(not sound.playing, "a push after it settled played the slab's sound")
-
-
-func test_a_world_restored_at_the_abyss_has_the_slab_up_and_from_the_monolith_on_has_it_down(h) -> void:
-	for pair in [[ABYSS, false], [MONOLITH, true], [AWAKENED, true]]:
-		var world := await _world(h, pair[0])
-		var director := _director(h)
-		var stone: Node2D = world.get_node("CrossingStone")
-		var rest: Vector2 = world.get_node("Crossing").global_transform * director.crossing_weight_rest
-		h.check(director.is_crossing_lowered() == pair[1], "at beat %d the slab is %s" % [pair[0], "down" if director.is_crossing_lowered() else "up"])
-		h.check((stone.global_position.distance_to(rest) < 1.0) == pair[1], "at beat %d the stone is at %s" % [pair[0], stone.global_position])
-		h.check(world.get_node("CrossingStone/Push").is_available() != pair[1], "at beat %d the stone's push is wrong" % pair[0])
-		h.check(not world.get_node("Crossing/Sound").playing, "restoring beat %d played the slab's sound" % pair[0])
-		h.check(not world.get_node("Hud/Caption").visible, "restoring beat %d said something" % pair[0])
-		await h.unload_fixture()
-
-
-func test_once_down_the_crossing_can_be_walked_both_ways(h) -> void:
-	var world := await _world(h, MONOLITH)
-	h.check(_director(h).is_crossing_lowered(), "the slab is up at the Monolith")
-	await h.stand_at(_player(h), Vector2(FAR_RIM_X + 30.0, -2))
-	var back: bool = await _walk_hopping(h, KEY_A, func() -> bool: return _player(h).global_position.x < RIM_X - 120.0, 600)
-	h.check(back, "could not walk back over the slab: at %s" % _player(h).global_position)
-	h.check(_player(h).global_position.y < 2.0, "fell into the hollow going back")
-	var again: bool = await _walk_hopping(h, KEY_D, func() -> bool: return _player(h).global_position.x > FAR_RIM_X + 10.0, 600)
-	h.check(again, "could not walk forward over the slab: at %s" % _player(h).global_position)
-	h.check(world != null, "no world")
 
 
 ## ---- The returning sea ----
@@ -549,7 +408,7 @@ func test_the_shore_has_the_arm_and_the_carvings_echo_it(h) -> void:
 	h.check(world.get_node("Tentacle").texture != null, "the arm is not drawn")
 	h.check(narration_text("shore.tentacle").contains("sucker") and not narration_text("shore.tentacle").contains("Dagon"), "the arm's line overreaches")
 	h.check(narration_text("cave.carving").contains("arm") and narration_text("mural.after").contains("arm wrapped round a standing stone"), "the carvings do not echo the arm")
-	for path in ["Props/Relief/Arm", "Monolith/MuralLit/ArmLeft", "Monolith/MuralLit/ArmRight"]:
+	for path in ["Rite/Wall", "Monolith/MuralLit/ArmLeft", "Monolith/MuralLit/ArmRight"]:
 		h.check(world.get_node_or_null(path) != null, "%s is missing" % path)
 
 
@@ -573,7 +432,7 @@ func test_the_tentacle_is_large_enough_to_read_and_its_caption_does_not_claim_to
 	h.check(arm.texture.get_width() >= 80, "the arm is only %d px long" % arm.texture.get_width())
 	var line := narration_text("shore.tentacle")
 	h.check(line.contains("I told myself") and line.contains("could not see"), "the arm's caption is too sure: %s" % line)
-	for remains in ["Ribs", "FishByTheBoat", "FishOnTheRise", "FishByTheArm"]:
+	for remains in ["FishByTheBoat", "FishOnTheRise", "FishByTheArm"]:
 		h.check(world.get_node(remains).texture != null, "%s is not on the Shore" % remains)
 
 

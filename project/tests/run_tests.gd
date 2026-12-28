@@ -26,8 +26,9 @@ const SUITES: Array[Script] = [
 	preload("res://tests/test_narration.gd"),
 	preload("res://tests/test_narrative.gd"),
 	preload("res://tests/test_opening.gd"),
+	preload("res://tests/test_journey.gd"),
 ]
-const REQUIRED_CLASSES: Array[String] = ["PlayerController", "CameraRig", "Interactable", "Interactor", "StoryTrigger", "Hud", "PuzzleController", "GameDirector", "GameSession", "MenuController", "SettingsMenu"]
+const REQUIRED_CLASSES: Array[String] = ["PlayerController", "CameraRig", "Interactable", "Interactor", "StoryTrigger", "Hud", "PuzzleController", "GameDirector", "GameSession", "MenuController", "SettingsMenu", "SalvageSite", "SeabedBalance", "TempleWaters", "ProcessionRite", "MuralPanels"]
 const STORAGE_VARIABLE := "DAGON_STORAGE_DIR"
 const STORAGE_MARKER := "dagon-test-"
 ## Set by tools/export_check.sh. Export rewrites scenes, so the same tests also run on what actually ships.

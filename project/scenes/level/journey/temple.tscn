@@ -1,0 +1,263 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/journey/lid.png" id="t_lid"]
+[ext_resource type="Texture2D" path="res://assets/journey/weight.png" id="t_weight"]
+[ext_resource type="Texture2D" path="res://assets/journey/turning_stone_0.png" id="t_turning_stone_0"]
+[ext_resource type="Texture2D" path="res://assets/journey/turning_stone_1.png" id="t_turning_stone_1"]
+[ext_resource type="Texture2D" path="res://assets/journey/turning_stone_2.png" id="t_turning_stone_2"]
+[ext_resource type="Texture2D" path="res://assets/journey/inner_door.png" id="t_inner_door"]
+[ext_resource type="Texture2D" path="res://assets/journey/lift.png" id="t_lift"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/stone_accept.ogg" id="a_accept"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/gate_open.ogg" id="a_gate"]
+
+[sub_resource type="RectangleShape2D" id="box_16x12"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="box_30x12"]
+size = Vector2(30, 12)
+
+[node name="Temple" type="TempleWaters"]
+
+[node name="Basins" type="Node2D" parent="."]
+
+[node name="Drowned" type="Node2D" parent="."]
+position = Vector2(1700, 238)
+
+[node name="Water" type="Polygon2D" parent="Drowned"]
+color = Color(0.11, 0.227, 0.251, 1)
+polygon = PackedVector2Array(-21, -34, 21, -34, 21, 0, -21, 0)
+
+[node name="Bowl" type="Node2D" parent="."]
+position = Vector2(1880, 238)
+
+[node name="Water" type="Polygon2D" parent="Bowl"]
+color = Color(0.29, 0.478, 0.447, 1)
+polygon = PackedVector2Array(-19, -16, 19, -16, 19, 0, -19, 0)
+
+[node name="Well" type="Node2D" parent="."]
+position = Vector2(2110, 238)
+
+[node name="Water" type="Polygon2D" parent="Well"]
+color = Color(0.29, 0.478, 0.447, 1)
+polygon = PackedVector2Array(-17, -62, 17, -62, 17, 0, -17, 0)
+
+[node name="Lid" type="Sprite2D" parent="Bowl"]
+position = Vector2(0, 0)
+texture = ExtResource("t_lid")
+centered = false
+offset = Vector2(-24, -42)
+
+[node name="Weight" type="Node2D" parent="Well"]
+
+[node name="Drawn" type="Sprite2D" parent="Well/Weight"]
+position = Vector2(-12, -62)
+texture = ExtResource("t_weight")
+centered = false
+
+[node name="Flow" type="Node2D" parent="."]
+
+[node name="Spring" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1984, 84, 1984, 98, 1870, 98)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="FirstDrowned" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1860, 114, 1860, 160, 1706, 160, 1706, 202)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="FirstOn" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1850, 98, 1626, 98, 1626, 150)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="SecondCrack" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1614, 162, 1590, 162, 1580, 172)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="SecondDrowned" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1634, 168, 1694, 168, 1694, 202)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="SecondOn" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1624, 170, 1624, 186, 1960, 186, 1960, 216)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="ThirdBowl" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1950, 212, 1896, 212, 1896, 220)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="ThirdCrack" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1960, 236, 1960, 244, 1966, 252)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="ThirdWell" type="Line2D" parent="Flow"]
+points = PackedVector2Array(1970, 212, 2098, 212, 2098, 220)
+width = 3.0
+default_color = Color(0.498, 0.659, 0.604, 1)
+visible = false
+
+[node name="Stone0" type="Interactable" parent="."]
+position = Vector2(1860, 110)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"stone_0"
+prompt = "Turn the stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Stone0"]
+shape = SubResource("box_16x12")
+
+[node name="Drawn" type="Sprite2D" parent="Stone0"]
+position = Vector2(-11, -17)
+texture = ExtResource("t_turning_stone_0")
+centered = false
+hframes = 2
+
+[node name="Stone1" type="Interactable" parent="."]
+position = Vector2(1624, 166)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"stone_1"
+prompt = "Turn the stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Stone1"]
+shape = SubResource("box_16x12")
+
+[node name="Drawn" type="Sprite2D" parent="Stone1"]
+position = Vector2(-11, -17)
+texture = ExtResource("t_turning_stone_1")
+centered = false
+hframes = 3
+
+[node name="Stone2" type="Interactable" parent="."]
+position = Vector2(1960, 232)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"stone_2"
+prompt = "Turn the stone"
+
+[node name="Shape" type="CollisionShape2D" parent="Stone2"]
+shape = SubResource("box_16x12")
+
+[node name="Drawn" type="Sprite2D" parent="Stone2"]
+position = Vector2(-11, -17)
+texture = ExtResource("t_turning_stone_2")
+centered = false
+hframes = 3
+
+[node name="DrownedClue" type="Interactable" parent="."]
+position = Vector2(1700, 222)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"drowned_clue"
+prompt = "Look into the basin"
+line_id = &"abyss.drowned_carving"
+
+[node name="Shape" type="CollisionShape2D" parent="DrownedClue"]
+shape = SubResource("box_30x12")
+
+[node name="BowlClue" type="Interactable" parent="."]
+position = Vector2(1880, 222)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"bowl_clue"
+prompt = "Look at what the lid hid"
+line_id = &"abyss.bowl_carving"
+
+[node name="Shape" type="CollisionShape2D" parent="BowlClue"]
+shape = SubResource("box_30x12")
+
+[node name="Door" type="StaticBody2D" parent="."]
+position = Vector2(2194, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Door"]
+polygon = PackedVector2Array(-5, 174, 5, 174, 5, 241, -5, 241)
+
+[node name="Drawn" type="Sprite2D" parent="Door"]
+position = Vector2(-6, 0)
+texture = ExtResource("t_inner_door")
+centered = false
+offset = Vector2(0, 176)
+
+[node name="Lift" type="AnimatableBody2D" parent="."]
+position = Vector2(2312, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Lift"]
+polygon = PackedVector2Array(-17.5, 0, 17.5, 0, 17.5, 7, -17.5, 7)
+
+[node name="Drawn" type="Sprite2D" parent="Lift"]
+position = Vector2(-18, 0)
+texture = ExtResource("t_lift")
+centered = false
+
+[node name="LiftTop" type="Interactable" parent="."]
+position = Vector2(2304, -14)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"lift_top"
+prompt = "Lean on the counterweight's chain"
+
+[node name="Shape" type="CollisionShape2D" parent="LiftTop"]
+shape = SubResource("box_16x12")
+
+[node name="LiftBottom" type="Interactable" parent="."]
+position = Vector2(2304, 226)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"lift_bottom"
+prompt = "Lean on the counterweight's chain"
+
+[node name="Shape" type="CollisionShape2D" parent="LiftBottom"]
+shape = SubResource("box_16x12")
+
+[node name="Rising" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.11, 0.227, 0.251, 0.8)
+polygon = PackedVector2Array(1576, 214, 2408, 214, 2408, 240, 1576, 240)
+
+[node name="Gloom" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.039, 0.055, 0.094, 0.93)
+polygon = PackedVector2Array(1576, 64, 1990, 64, 2058, 42, 2090, 42, 2090, 68, 2066, 88, 2042, 109, 2018, 130, 1640, 130, 1640, 142, 1576, 142)
+
+[node name="TurnSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(1860, 130)
+stream = ExtResource("a_accept")
+bus = &"Effects"
+volume_db = -5.0
+pitch_scale = 0.8
+
+[node name="DoorSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(2194, 200)
+stream = ExtResource("a_gate")
+bus = &"Effects"
+
+[node name="LiftSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(2312, 120)
+stream = ExtResource("a_gate")
+bus = &"Effects"
+volume_db = -6.0

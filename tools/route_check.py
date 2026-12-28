@@ -14,7 +14,12 @@ It plays four runs, each a new process on the same isolated storage:
   3. Continue from the Awakened save to the ending, by standing still until the returning sea reaches him.
   4. Continue from the same save, to show it is still there after the ending.
 
-Runs 1 and 2 report how long each act took. These are scripted, by a driver that knows the puzzle. They are not playtests,
+With --explore it plays one more after run 2: New Game to the ending as someone curious goes, and back left along the
+second shelf for the third tablet. It fails unless each clue on the way was really read.
+--only NAME plays one run by itself, on storage of its own, so that several can go at once on displays of their own.
+The two that continue need a save, and get the one the game itself writes at the Awakened beat.
+
+The New Game runs report how long each act took. These are scripted, by a driver that knows the puzzle. They are not playtests,
 and say nothing about how long a person will take.
 """
 import argparse
@@ -35,6 +40,8 @@ HOP_EVERY_SECONDS = 0.7
 CLIMB_HOP_HOLD_SECONDS = 0.3
 # Standing still at the ledge, the returning sea reaches him in about 4.3 s of game time (D73).
 SEA_REACHES_SECONDS = 4.3
+# What the exploring run must have read, in the game's own ids.
+EXPLORED = {"abyss.crossing_mark", "abyss.beam_mark", "abyss.kneelers", "abyss.tablet_kneel", "abyss.relief", "canyon.statue", "abyss.tablet_eye"}
 # Wall clock over a real window, so generous on the slow side only.
 FLEE_MAX_SECONDS = 16.0
 
@@ -148,6 +155,9 @@ class Game:
         # What the prompt is showing for, as the game last said: a focus id, or None once it is hidden.
         self.focus = None
         self.climb_started = 0.0
+        self.x = self.y = 0.0
+        # The whole prompt, or "" once it is hidden.
+        self.prompt = ""
 
     def _read(self):
         while not self.log_path.exists():
@@ -187,7 +197,13 @@ class Game:
         if line.startswith(("ERROR", "SCRIPT ERROR", "USER ERROR")):
             self.errors.append(line)
             self._note(arrived, f"!! {line}")
+        elif line.startswith("dagon: at "):
+            self.x, self.y = (float(v) for v in line.split()[2:4])
         elif line.startswith("dagon:"):
+            if line.startswith("dagon: prompt: "):
+                self.prompt = line.split("] ", 1)[-1]
+            elif line.startswith("dagon: prompt hidden"):
+                self.prompt = ""
             self._note(arrived, line)
             self.seen.append((arrived, line))
             if line.startswith("dagon: focus: "):
@@ -250,7 +266,80 @@ class Game:
                 self.release("space")
             self.release(direction)
 
-    def climb_until(self, direction, text, seconds=30.0):
+    def walk_for(self, direction, seconds, hop=False):
+        """Holds a direction for a time, for a place the game logs nothing about."""
+        try:
+            self.walk_until(direction, "\0", seconds, hop=hop)
+        except RouteFailed:
+            pass
+
+    def go_to(self, x, seconds=60.0, read=False, until=None):
+        """Walks to a place, whichever way it is, hopping when something is in the way. With until, it stops early once
+        that says so."""
+        rightward = self.x < x
+        direction = "right" if rightward else "left"
+        there = until or (lambda: self.x >= x if rightward else self.x <= x)
+        deadline = time.monotonic() + seconds
+        moved = time.monotonic()
+        last = (self.x, self.y)
+        hop_ends = 0.0
+        passed = set()
+        self.press(direction)
+        try:
+            while not there():
+                now = time.monotonic()
+                if now > deadline:
+                    raise RouteFailed(f"walking to {x:.0f} got to {self.x:.0f}, {self.y:.0f}")
+                line = self._next_line(now + 0.02)
+                if (self.x, self.y) != last:
+                    last, moved = (self.x, self.y), time.monotonic()
+                if hop_ends and now >= hop_ends:
+                    self.release("space")
+                    hop_ends = 0.0
+                elif not hop_ends and now - moved > 0.2:
+                    self.press("space")
+                    hop_ends = now + CLIMB_HOP_HOLD_SECONDS
+                    moved = now
+                if read and self.prompt == "Examine" and self.focus and self.focus not in self.read_lines and self.focus not in passed:
+                    # The game names what is in reach and then the prompt for it, so let both arrive. Only what is
+                    # there to be examined is read here: anything else is a move in the game.
+                    focus = self.focus
+                    self.release(direction)
+                    self.settle(0.1)
+                    if self.prompt == "Examine" and self.focus == focus:
+                        deadline += self.read_what_is_offered()
+                        passed.add(focus)
+                    self.press(direction)
+                    moved = time.monotonic()
+        finally:
+            if "space" in self.held:
+                self.release("space")
+            self.release(direction)
+
+    def settle(self, seconds):
+        """Lets the game run on, still listening."""
+        until = time.monotonic() + seconds
+        while time.monotonic() < until:
+            self._next_line(until)
+
+    def use(self, text, expected, seconds=6.0):
+        """Presses what is offered, once it is, and sees that the game answers."""
+        deadline = time.monotonic() + seconds
+        while self.prompt != text:
+            if time.monotonic() > deadline:
+                raise RouteFailed(f"'{text}' was not offered at {self.x:.0f}, {self.y:.0f}: '{self.prompt}'")
+            self._next_line(time.monotonic() + 0.05)
+        for _ in range(3):
+            self.tap("examine")
+            try:
+                return self.wait_for(expected, 1.2)
+            except RouteFailed:
+                # A press can fall in the moment a thing takes to be ready again.
+                if self.prompt != text:
+                    break
+        raise RouteFailed(f"'{text}' at {self.x:.0f}, {self.y:.0f} brought no '{expected}'")
+
+    def climb_until(self, direction, text, seconds=30.0, unless=None):
         """Holds a direction and hops each time the game says the sailor has landed, until a line contains the text
         and he has landed with it still showing: how anyone climbs a run of ledges to something. Letting go in the
         air would drop him short. The game logs each landing with --verbose for this."""
@@ -267,6 +356,8 @@ class Game:
                     self.release("space")
                     hop_ends = 0.0
                 line = self._next_line(min(deadline, time.monotonic() + 0.01))
+                if unless and unless in line:
+                    raise RouteFailed(f"saw '{line}' while climbing to '{text}'")
                 if text in line:
                     showing, found = True, line
                 elif "dagon: prompt hidden" in line:
@@ -274,6 +365,7 @@ class Game:
                 elif "dagon: landed" in line:
                     if showing:
                         # Landed with it in reach: wait a moment to be sure it stays, then stop here.
+                        self.release(direction)
                         settle = time.monotonic() + 0.25
                         while time.monotonic() < settle:
                             more = self._next_line(settle)
@@ -283,6 +375,7 @@ class Game:
                                 showing, found = True, more
                         if showing:
                             return found
+                        self.press(direction)
                     if not hop_ends:
                         self.press("space")
                         hop_ends = time.monotonic() + CLIMB_HOP_HOLD_SECONDS
@@ -357,18 +450,176 @@ class Game:
             self.process.wait()
 
 
-def press_at_stone(game, text, expected):
-    game.tap("examine")
-    game.wait_for(expected, 5, unless="beat=ended")
-    time.sleep(0.5)
-    game.shot(text)
-
-
 def first_time(game, text, after=0.0):
     for arrived, line in game.seen:
         if arrived >= after and text in line:
             return arrived
     raise RouteFailed(f"the timing has no '{text}'")
+
+
+MARKS = [("shore", "dagon: brass taken"), ("hollow", "dagon: the way under the ribs is open"), ("temple", "dagon: the counterweight is up"),
+         ("procession", "dagon: the wall answers 4"), ("image", "dagon: the mural is whole"), ("stones", "dagon: puzzle solved")]
+
+
+def cross_the_gully(game, name, mistake, read):
+    if mistake:
+        game.go_to(180)
+        game.use("Knock out the peg", "dagon: spar=1")
+        game.shot(name("03b-the-spar-thrown-back"))
+    game.go_to(321)
+    game.use("Lead the line under the anchor", "dagon: prompt")
+    game.go_to(383)
+    game.use("Make the line fast at the foot", "dagon: prompt")
+    game.go_to(187)
+    game.use("Knock out the peg", "dagon: spar=3")
+    game.shot(name("03c-the-spar-across"))
+    game.go_to(597, read=read)
+    game.use("Pull the brass loose", "dagon: brass taken")
+
+
+def open_the_hollow(game, name, read):
+    game.go_to(2010, 90, read=read)
+    game.climb_until("right", "Push the stone off")
+    game.use("Push the stone off", "dagon: beam near=1 far=0")
+    game.settle(1.4)
+    game.shot(name("05b-the-raised-end"))
+    game.go_to(2262)
+    for _ in range(4):
+        game.press("right")
+        game.press("space")
+        game.settle(0.3)
+        game.release("space")
+        game.settle(0.35)
+        game.release("right")
+        if game.y < -46 and game.x > 2290:
+            break
+        game.go_to(2262)
+    if read:
+        game.go_to(2350, read=True)
+    game.go_to(2315)
+    game.use("Push the stone off", "dagon: beam near=1 far=1 tilt=0")
+    game.settle(1.4)
+    game.go_to(2160)
+    game.use("Push the stone right", "dagon: beam near=2")
+    game.settle(1.4)
+    game.go_to(2192)
+    game.use("Push the stone right", "dagon: the way under the ribs is open")
+    game.shot(name("05c-the-mouth-open"))
+    game.settle(1.8)
+    game.go_to(2139)
+    game.settle(0.6)
+    game.go_to(2153)
+    game.settle(0.8)
+    game.go_to(2000)
+
+
+def turn_the_water(game, name, read):
+    game.go_to(1862, read=read)
+    game.use("Turn the stone", "dagon: water stone=0 face=1")
+    game.go_to(1626)
+    game.settle(0.7)
+    # Off the gallery's end he lands on the first ledge or, a little later let go of, on the one the stone is over.
+    if game.y < 165:
+        game.go_to(1592)
+        game.settle(0.4)
+        game.go_to(1622)
+        game.settle(0.4)
+    for face in (1, 2):
+        game.use("Turn the stone", f"dagon: water stone=1 face={face}")
+    game.go_to(1592)
+    game.settle(0.8)
+    game.go_to(1955, read=read)
+    for face in (1, 2):
+        game.use("Turn the stone", f"dagon: water stone=2 face={face}")
+    game.wait_for("dagon: the counterweight is up", 8)
+    game.shot(name("05d-the-counterweight"))
+    game.settle(2.0)
+    game.go_to(2650, read=read)
+
+
+def fill_the_place(game, name, mistake, read):
+    game.go_to(2738, read=read)
+    game.use("Set the light and the brass here", "dagon: light=0")
+    game.go_to(2811 if mistake else 2813)
+    if mistake:
+        game.use("Stand for the carving", "dagon: the wall answers 3")
+        game.shot(name("05e-he-walks-on"))
+        game.settle(2.2)
+    game.go_to(game.x - 2)
+    game.use("Stand for the carving", "dagon: the wall answers 4")
+    game.wait_for("dagon: passage open", 5)
+    game.shot(name("05f-the-passage-open"))
+
+
+def mend_the_image(game, name, mistake, read):
+    if mistake:
+        game.go_to(3985, read=read)
+        game.use("Press the kneeling stone", "dagon: the mural breaks at")
+        game.shot(name("07-the-broken-image"))
+        game.settle(2.2)
+    for panel, x, turns in ((0, 3864, 2), (1, 3898, 3), (2, 3932, 1)):
+        game.go_to(x, read=read)
+        for _ in range(turns):
+            game.use("Turn the panel", f"dagon: panel={panel}")
+    game.shot(name("07b-the-image-whole"))
+
+
+def press_the_stones(game, name):
+    for x, stone, answer, shot in ((4168, "wave", "dagon: puzzle accepted step=0", "08-first-stone"), (3992, "kneeling", "dagon: puzzle accepted step=1", "09-second-stone"), (4079, "eye", "dagon: puzzle solved", None)):
+        game.go_to(x)
+        game.use(f"Press the {stone} stone", answer)
+        if shot:
+            game.shot(name(shot))
+
+
+def explore_the_second_shelf(game, name):
+    """Back left from the Monolith's side: up from the far rock, past the statue, to the third tablet."""
+    for attempt in range(6):
+        # The shelf ends at 3570 and is as high as he can reach, so the jump has to start on the rock's near half.
+        game.go_to(3596 - 2 * attempt)
+        game.settle(0.4)
+        game.press("space")
+        game.press("left")
+        game.settle(CLIMB_HOP_HOLD_SECONDS)
+        game.release("space")
+        landed = time.monotonic() + 2.0
+        while game.x > 3558 and game.y < -1 and time.monotonic() < landed:
+            game.settle(0.03)
+        game.release("left")
+        game.settle(0.3)
+        if game.y < -30:
+            break
+    # The Monolith's own line is still being spoken, and while it is, a press only skips it.
+    game.settle(8.0)
+    game.go_to(3440, read=True)
+    game.shot(name("06b-the-third-tablet"))
+    missing = EXPLORED - game.read_lines
+    if missing:
+        raise RouteFailed(f"the exploring run never read {sorted(missing)}")
+
+
+def flee(game, name, high):
+    game.go_to(2664 if high else 2330)
+    if high:
+        for _ in range(40):
+            if game.y < -45:
+                break
+            game.press("left")
+            game.press("space")
+            game.settle(0.3)
+            game.release("space")
+            game.settle(0.35)
+    else:
+        game.go_to(2313)
+        # The lift has come for him by itself.
+        risen = time.monotonic() + 8.0
+        while game.y > 4:
+            if time.monotonic() > risen:
+                raise RouteFailed(f"the lift left him at {game.x:.0f}, {game.y:.0f}")
+            game.settle(0.1)
+    game.shot(name("13b-the-flight"))
+    game.release("left")
+    game.walk_until("left", "dagon: beat=ended", 25, hop=False)
 
 
 def report_timing(game, profile, begun, prologue_seconds):
@@ -379,8 +630,6 @@ def report_timing(game, profile, begun, prologue_seconds):
     ended = first_time(game, "dagon: beat=ended")
     card = first_time(game, "dagon: ending card shown")
     menu = first_time(game, "dagon: save status=", card)
-    stones = first_time(game, "Press the kneeling stone", monolith)
-    solved = first_time(game, "dagon: puzzle solved")
     cinematics = 0.0
     start = None
     for arrived, line in game.seen:
@@ -389,22 +638,25 @@ def report_timing(game, profile, begun, prologue_seconds):
         elif "dagon: cinematic finalized" in line and start is not None:
             cinematics += arrived - start
             start = None
-    solving = solved - stones
-    # The crossing: from starting up the ledges to the slab coming down level. Reading the carving first is reading.
-    crossing = first_time(game, "dagon: crossing lowered") - game.climb_started
-    exploring = (ended - begun) - cinematics - solving - crossing - game.reading_seconds
+    parts, since = [], begun
+    for part, mark in MARKS:
+        done = first_time(game, mark)
+        parts.append(f"{part}={done - since:.0f}s")
+        since = done
+    walking = (ended - begun) - cinematics - game.reading_seconds
     text = (
-        f"ROUTE_TIMING profile={profile} puzzle=known-to-the-script one-deliberate-mistake prologue={prologue_seconds:.0f}s total={menu - begun:.0f}s to-ending-card={card - begun:.0f}s"
+        f"ROUTE_TIMING profile={profile} solutions=known-to-the-script prologue={prologue_seconds:.0f}s total={menu - begun:.0f}s to-ending-card={card - begun:.0f}s"
         f" | acts: shore={abyss - begun:.0f}s abyss={monolith - abyss:.0f}s monolith={witness - monolith:.0f}s witness-and-escape={ended - witness:.0f}s collapse={card - ended:.0f}s epilogue-and-credits={menu - card:.0f}s"
-        f" | spent: walking={exploring:.0f}s reading={game.reading_seconds:.0f}s crossing={crossing:.0f}s solving={solving:.0f}s cinematics={cinematics:.0f}s"
+        f" | from the last to: {' '.join(parts)}"
+        f" | spent: playing={walking:.0f}s reading={game.reading_seconds:.0f}s cinematics={cinematics:.0f}s"
     )
     print(text)
     game.transcript.write(text + "\n")
 
 
-def run_new_game_to_the_ending(game, read):
-    profile = "reading" if read else "direct"
-    name = lambda shot: f"{shot}" if read else f"direct-{shot}"
+def run_new_game_to_the_ending(game, profile):
+    read = profile != "direct"
+    name = lambda shot: shot if profile == "reading" else f"{profile}-{shot}"
     line = game.wait_for("dagon: save status=")
     time.sleep(0.5)
     game.shot(name("01-main-menu"))
@@ -445,43 +697,23 @@ def run_new_game_to_the_ending(game, read):
     time.sleep(0.2)
     game.shot(name("03-boat-caption"))
 
-    game.walk_until("right", "dagon: beat=abyss", read=read)
-    game.wait_for("Checkpoint saved", 5)
+    mistake = profile != "direct"
+    cross_the_gully(game, name, mistake, read)
+    game.go_to(760, read=read)
     game.shot(name("04-abyss"))
-    game.walk_until("right", "dagon: background event: ritual_tableau", read=read)
-    time.sleep(3.6)
-    game.shot(name("05-ritual"))
-    # The gap: the carving at the ledges, up them, and the stone pushed onto the slab's raised end.
-    game.walk_until("right", "dagon: focus: abyss.crossing_mark", read=read)
+    game.go_to(1045, read=read)
     if read:
-        game.read_what_is_offered()
-    game.back_off("left", "abyss.crossing_mark")
-    game.climb_until("right", "Push the stone")
-    time.sleep(0.2)
-    game.shot(name("05b-the-stone"))
-    game.tap("examine")
-    game.wait_for("dagon: crossing lowered", 5)
-    time.sleep(1.2)
-    game.shot(name("05c-the-slab-down"))
-    game.walk_until("right", "dagon: beat=monolith", read=read)
-    game.wait_for("Checkpoint saved", 5)
+        game.settle(3.6)
+    game.shot(name("05-ritual"))
+    open_the_hollow(game, name, read)
+    turn_the_water(game, name, read)
+    fill_the_place(game, name, mistake, read)
+    game.go_to(3664, read=read)
     game.shot(name("06-monolith"))
-
-    # The kneeling stone is the first one reached, and it is the wrong one to press first.
-    game.walk_until("right", "Press the kneeling stone", hop=False, read=read)
-    time.sleep(0.2)
-    press_at_stone(game, name("07-wrong-stone"), "dagon: puzzle rejected")
-    # The lockout passes on the way to the wave stone.
-    game.walk_until("right", "Press the wave stone", hop=False)
-    time.sleep(0.2)
-    press_at_stone(game, name("08-first-stone"), "dagon: puzzle accepted step=0")
-    game.walk_until("left", "Press the kneeling stone", hop=False)
-    time.sleep(0.2)
-    press_at_stone(game, name("09-second-stone"), "dagon: puzzle accepted step=1")
-    game.walk_until("right", "Press the eye stone", hop=False)
-    time.sleep(0.2)
-    game.tap("examine")
-    game.wait_for("dagon: puzzle solved", 5)
+    if profile == "exploring":
+        explore_the_second_shelf(game, name)
+    mend_the_image(game, name, mistake, read)
+    press_the_stones(game, name)
     game.wait_for("dagon: beat=awakened", 5)
     time.sleep(2.0)
     game.shot(name("10-awakening"))
@@ -497,8 +729,8 @@ def run_new_game_to_the_ending(game, read):
     game.wait_for("dagon: beat=fleeing", 5)
     time.sleep(0.5)
     game.shot(name("13-fleeing"))
-    # Rock has come down across the way back, so this run hops as well.
-    game.walk_until("left", "dagon: beat=ended", 20, hop=True)
+    # Rock has come down across the way back. The direct run goes down through the temple, the others over the top.
+    flee(game, name, high=profile != "direct")
     time.sleep(1.5)
     game.shot(name("14-collapse"))
     game.wait_for("dagon: ending card shown", 20)
@@ -526,11 +758,15 @@ def run_new_game_to_the_ending(game, read):
 
 
 def run_new_game_reading(game):
-    run_new_game_to_the_ending(game, True)
+    run_new_game_to_the_ending(game, "reading")
 
 
 def run_new_game_direct(game):
-    run_new_game_to_the_ending(game, False)
+    run_new_game_to_the_ending(game, "direct")
+
+
+def run_new_game_exploring(game):
+    run_new_game_to_the_ending(game, "exploring")
 
 
 def run_continue_and_wait_out_the_flee(game):
@@ -576,6 +812,8 @@ def main():
     parser.add_argument("--display", help="Linux: the X display to run on. Never a real desktop.")
     parser.add_argument("--windows-ci", action="store_true", help="Windows: run on this machine's desktop. Only for a throwaway CI runner.")
     parser.add_argument("--shots", type=Path, help="Linux: also save screenshots here, with ImageMagick's import.")
+    parser.add_argument("--explore", action="store_true", help="Also play the exploring run, a fifth.")
+    parser.add_argument("--only", help="Play only this run, by its name below.")
     args = parser.parse_args()
     args.binary = args.binary.resolve()
 
@@ -606,6 +844,14 @@ def main():
         ("continue-and-wait-out-the-flee", run_continue_and_wait_out_the_flee),
         ("continue-after-the-ending", run_continue_after_the_ending),
     ]
+    if args.explore:
+        runs.insert(2, ("new-game-exploring", run_new_game_exploring))
+    if args.only:
+        runs = [entry for entry in runs if entry[0] == args.only]
+        if not runs:
+            sys.exit(f"route_check: there is no run named {args.only}")
+        if args.only.startswith("continue"):
+            (Path(storage) / "save.dat").write_text("dagon_save=1\nbeat=awakened\ncheckpoint=Awakened\n")
     failures = 0
     try:
         for name, run in runs:

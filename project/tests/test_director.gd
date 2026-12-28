@@ -119,7 +119,7 @@ func test_a_fall_keeps_a_buffered_jump_from_firing_in_midair(h) -> void:
 func test_the_shore_kill_plane_catches_a_fall_anywhere_in_the_level(h) -> void:
 	var player: CharacterBody2D = await _shore(h)
 	for x in [40.0, 700.0, 1360.0]:
-		player.teleport(Vector2(x, 100))
+		player.teleport(Vector2(x, 446))
 		await h.steps(30)
 		h.check_near(player.global_position.x, 150.0, 1.0, "respawn x after a fall at x=%.0f" % x)
 		h.check(player.is_on_floor(), "not on the floor after a fall at x=%.0f" % x)
@@ -132,7 +132,7 @@ func test_the_shore_checkpoint_moves_past_the_trench(h) -> void:
 	Input.action_press("move_right")
 	await h.wait_until(func() -> bool: return director.get_active_checkpoint() == 1, 60, "the checkpoint to move")
 	Input.action_release("move_right")
-	player.teleport(Vector2(300, 100))
+	player.teleport(Vector2(300, 446))
 	await h.steps(30)
 	h.check_near(player.global_position.x, 750.0, 1.0, "respawn x past the trench")
 
@@ -159,7 +159,7 @@ func test_the_prompt_follows_focus_and_names_the_key(h) -> void:
 	await h.stand_at(player, Vector2(150, -2))
 	h.check(prompt.visible, "no prompt beside the boat")
 	h.check(prompt.text == "[E] Examine", "prompt reads '%s'" % prompt.text)
-	await h.stand_at(player, Vector2(280, -2))
+	await h.stand_at(player, Vector2(245, -2))
 	h.check(not prompt.visible, "the prompt stayed with nothing in range")
 
 

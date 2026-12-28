@@ -15,6 +15,7 @@ from pathlib import Path
 
 import gen_cave
 import gen_reveal
+import journey_geometry
 from art_common import BAYER, Noise, blank, hline, line, put, ramp
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,25 +34,15 @@ MUD = ["E0", "E1", "E2", "E3", "E4", "E5"]
 DEEP = ["C0", "E0", "E1", "E2", "E3"]
 COLD = ["C0", "C1", "C2", "C3", "C4", "C5"]
 # Where the collision has a block to climb: drawn as rock, not as mud.
-ROCKS = [(2780, 2812), (3004, 3036), (3584, 3612)]
-HOLLOW = (2150, 2290)
+ROCKS = [(3004, 3036), (3584, 3612)]
+HOLLOW = journey_geometry.HOLLOW
 
 
 def scene_text():
     return SCENE.read_text()
 
 
-def collision_surface():
-    """The walkable top of the terrain from the reference section's end to the trench, as (x, y) with y down."""
-    match = re.search(r'\[node name="Ground" type="CollisionPolygon2D" parent="Terrain"\]\npolygon = PackedVector2Array\(([^)]*)\)', scene_text())
-    numbers = [float(n) for n in match.group(1).split(",")]
-    points = list(zip(numbers[0::2], numbers[1::2]))
-    first = next(i for i, p in enumerate(points) if p == (1420.0, 0.0))
-    last = next(i for i, p in enumerate(points) if p == (4520.0, 0.0))
-    return points[first : last + 1] + [(X1, 0.0)]
-
-
-SURFACE = collision_surface()
+SURFACE = journey_geometry.SURFACE + [(X1, 0.0)]
 
 
 def surface_y(x):
@@ -96,7 +87,6 @@ def ground():
     # Behind the mud, which then lies against their feet.
     paste(img, rib_arch(), None)
     paste(img, crossing_ledges(), None)
-    paste(img, crossing_pillar(), None)
     noise = Noise(301)  # The reference section's own, so the mud carries on across x = 1440.
     stone = Noise(331)
     draw_props_behind(img, noise)
@@ -392,35 +382,10 @@ def crossing_ledges():
     return img, origin
 
 
-def crossing_pillar():
-    return stone_from([gen_reveal.scene_polygon("Pillar", ".")], 369, ROCK, 2.4, 1.6)
-
-
-def crossing_slab():
-    """The great slab, in its own space as the scene turns it: one long stone, cracked through near one end, with the
-    wave cut small into the end the stone must fall on."""
-    slab, origin = stone_from([gen_reveal.scene_polygon("Slab", "Crossing")], 371, STONE, 2.6, 1.0)
-    for x, y in ((-24, -3), (-23, -2), (-23, -1), (-24, 0), (-23, 1), (-23, 2), (-24, 3)):
-        put(slab, x - origin[0], y - origin[1], "E1")
-        put(slab, x + 1 - origin[0], y - origin[1], "E3")
-    mark = gen_reveal.scene_polygon("Mark", "Crossing")
-    for y in range(-4, 4):
-        for x in range(30, 56):
-            if _covers(mark, x, y):
-                put(slab, x - origin[0], y - origin[1], "T4")
-    return slab, origin
-
-
-def crossing_stone():
-    """The stone to be pushed: a boulder the size of a man's chest, rounded by the sea."""
-    stone, origin = stone_from([gen_reveal.scene_polygon("Art", "CrossingStone")], 373, STONE, 2.9, 1.2)
-    return stone, origin
-
-
 # ---------------------------------------------------------------- what stands along the way
 
 BONE_OLD = ["E2", "E3", "E4", "E5", "C6", "C7"]
-PROPS = {name: None for name in ("FossilB", "TabletKneel", "Footprint", "TabletEye", "Relief", "Cairn", "Statue")}
+PROPS = {name: None for name in ("FossilB", "Footprint", "TabletEye", "Cairn", "Statue")}
 
 
 def prop_position(name):
@@ -486,11 +451,6 @@ def draw_tablet(img, noise, shape):
 
 def draw_props_behind(img, noise):
     """What the way passes in front of, or under: put down before the ground, so the mud lies against its foot."""
-    # Under the first shelf: a hollowed face of the rock, and the procession cut into it.
-    paste(img, stone_from([scene_shape("Alcove", "ActArt")], 381, ROCK, 0.9, 1.2), None)
-    paste(img, stone_from([prop_shape("Relief", "Panel")], 382, ROCK, 2.1, 0.9), None)
-    draw_walkers(img)
-    carve(img, [prop_shape("Relief", "Sea"), prop_shape("Relief", "Arm")])
     # What holds the second shelf up: two leaning props of rock, behind the way under it.
     for x, lean in ((3440, 5), (3548, -4)):
         post = [(x, 0), (x + lean, -28), (x + lean + 9, -28), (x + 10, 0)]
@@ -499,22 +459,21 @@ def draw_props_behind(img, noise):
         paste(img, stone_from([scene_shape(name, "Ledges")], seed, STONE, 2.5, 1.0), None)
 
 
-# A robed figure walking toward the sea, its head bowed: too small for the scene's shapes to say, so drawn by hand.
-WALKER = ["..##.", "..##.", "...#.", ".###.", ".####", ".###.", ".###.", ".###.", ".####", ".####", "#####"]
-STRIDES = [".#.#.", "#...#"]
+SEAL = [(-8, 44), (-8, -40), (-5, -44), (6, -43), (8, -39), (8, 44)]
+# The sailor, as the carving has him: his cap, and the lantern held out before him.
+SAILOR = ["..####....", "..#####...", "..####....", "...##.....", ".#####....", ".######...", ".########.", ".####..#..", ".####.###.",
+    ".####.###.", ".####.###.", ".####.....", ".##.##....", ".##.##....", ".##..##...", ".##..##...", ".###.###.."]
 
 
-def draw_walkers(img):
-    """The procession, one figure on each walker's shape and standing on its foot, cut as the rest of the relief."""
-    for i in range(1, 6):
-        shape = prop_shape("Relief", f"Walker{i}")
-        left = round((min(x for x, _ in shape) + max(x for x, _ in shape)) / 2) - 2
-        rows = WALKER + [STRIDES[i % 2]]
-        top = round(max(y for _, y in shape)) - len(rows)
-        lit = {(left + c, top + r) for r, line_ in enumerate(rows) for c, mark in enumerate(line_) if mark == "#"}
-        for x, y in lit:
-            color = "E3" if (x, y + 1) not in lit else "E5" if (x, y - 1) not in lit else "E4"
-            put(img, x - X0, GROUND_ROW + y, color)
+def passage_seal():
+    """The stone across the way past the first shelf, of the slab's own stone, with the empty man cut in it."""
+    slab, origin = stone_from([SEAL], 427, STONE, 2.4, 0.9)
+    for r, row in enumerate(SAILOR):
+        for c, mark in enumerate(row):
+            if mark == "#":
+                last = r + 1 == len(SAILOR) or SAILOR[r + 1][c] == "."
+                put(slab, 3 + c, 34 + r, "T4" if last else "E0")
+    return slab, origin
 
 
 def draw_props(img, noise):
@@ -522,9 +481,8 @@ def draw_props(img, noise):
     # The second fossil: a skull as long as a man, one socket, lying where the ribs stand.
     paste(img, stone_from([prop_shape("FossilB", "Art")], 391, BONE_OLD, 3.0, 1.2), None)
     carve(img, [prop_shape("FossilB", "Socket")], cut="E0", fill="E0", lip="E1")
-    for prop in ("TabletKneel", "TabletEye"):
+    for prop in ("TabletEye",):
         draw_tablet(img, noise, prop_shape(prop, "Art"))
-    carve(img, [prop_shape("TabletKneel", "Mark")])
     carve(img, [prop_shape("TabletEye", "Mark")])
     carve(img, [prop_shape("TabletEye", "Pupil")], cut="E0", fill="E0", lip="E0")
     paste(img, stone_from([prop_shape("Cairn", "Stack")], 392, STONE, 2.4, 1.6), None)

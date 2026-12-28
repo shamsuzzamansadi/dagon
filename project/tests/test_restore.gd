@@ -26,11 +26,11 @@ const CHECKPOINT_X := [150.0, 750.0, 3660.0, 4262.0]
 const STATUS_WORDS := ["shore", "trench", "monolith", "before the final sequence"]
 const TINTS := [Color(1, 1, 1, 1), Color(0.84, 0.88, 0.95, 1), Color(0.7, 0.76, 0.87, 1), Color(0.7, 0.76, 0.87, 1)]
 const WITNESS_X := 4420.0
-const COLLAPSE_X := 3760.0
+const COLLAPSE_X := 1700.0
 const WAVE_X := 4170.0
 const KNEEL_X := 3990.0
 const EYE_X := 4080.0
-const MURAL_X := 3898.0
+const MURAL_X := 3830.0
 const GATE_X := 4300.0
 
 
@@ -70,6 +70,20 @@ func _quit_message(session: Node) -> String:
 	return _menu(session).get_node("Center/Confirm/Items/Message").text
 
 
+static func place_done(world: Node, place: String) -> bool:
+	var node: Node = world.get_node(place)
+	match place:
+		"Salvage":
+			return node.is_across() and node.has_brass()
+		"Balance":
+			return node.is_open()
+		"Temple":
+			return node.is_solved()
+		"Rite":
+			return node.is_taken() and node.is_seal_down()
+	return node.is_whole()
+
+
 func _check_world(h, session: Node, beat: int, what: String) -> void:
 	var world := _world(session)
 	var director: Node = session.get_director()
@@ -106,6 +120,16 @@ func _check_world(h, session: Node, beat: int, what: String) -> void:
 	# What a player sees of a closed gate is where its collision is: never raised, never an invisible wall.
 	var slab: Sprite2D = gate.get_node("Drawn")
 	h.check(solved or (slab.position == Vector2(-8, -150) and slab.is_visible_in_tree()), "%s: the closed gate is drawn at %s, shown=%s" % [what, slab.position, slab.is_visible_in_tree()])
+
+	# What he had to do to get this far is done, and nothing after it is.
+	h.check(director.get_waypoint() == 0, "%s: at waypoint %d" % [what, director.get_waypoint()])
+	var places := {"Salvage": beat >= ABYSS, "Balance": beat >= MONOLITH, "Temple": beat >= MONOLITH, "Rite": beat >= MONOLITH, "Monolith/Panels": beat >= AWAKENED}
+	for place: String in places:
+		h.check(place_done(world, place) == places[place], "%s: %s done=%s" % [what, place, place_done(world, place)])
+	h.check((world.get_node("Rite/Seal").collision_layer == 0) == (beat >= MONOLITH), "%s: the stone across the way has layer %d" % [what, world.get_node("Rite/Seal").collision_layer])
+	h.check((world.get_node("Salvage/Bridge").collision_layer == 1) == (beat >= ABYSS), "%s: the spar has layer %d" % [what, world.get_node("Salvage/Bridge").collision_layer])
+	for path in ["Salvage/Creak", "Balance/Sound", "Balance/DoorSound", "Temple/TurnSound", "Temple/DoorSound", "Rite/SealSound", "Monolith/Panels/TurnSound"]:
+		h.check(not world.get_node(path).playing, "%s: %s played" % [what, path])
 
 	h.check(world.get_node("Tint").color.is_equal_approx(TINTS[beat]), "%s: the tint is %s" % [what, world.get_node("Tint").color])
 	var cinematics: AnimationPlayer = world.get_node("Cinematics")
@@ -246,10 +270,15 @@ func test_from_every_savable_beat_the_keys_alone_reach_the_ending(h) -> void:
 		await h.wait_for_scene("GameSession")
 		var route = RoutePlayer.new(h)
 		await h.landed_on_floor(route.player())
-		# Before the Monolith the slab is still up: the stone has to be pushed first, as anyone has to.
-		if not route.director().is_crossing_lowered():
-			await route.cross_the_gap()
+		if beat < ABYSS:
+			await route.cross_the_gully(false)
+		if beat < MONOLITH:
+			await route.open_the_hollow()
+			await route.go_under()
+			await route.turn_the_water()
+			await route.fill_the_place()
 		if beat < AWAKENED:
+			await route.mend_the_image()
 			await route.solve_with_one_mistake()
 			await route.wait_for_control()
 		h.check(route.director().get_beat() == AWAKENED, "from beat %d: at %d before the ledge" % [beat, route.director().get_beat()])

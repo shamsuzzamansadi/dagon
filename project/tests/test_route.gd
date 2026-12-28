@@ -94,14 +94,21 @@ func test_the_whole_game_can_be_played_from_new_game_to_the_ending_and_back_to_a
 	route.director().cinematic_started.connect(func(clip: StringName, _generation: int) -> void: clips.append(clip))
 	route.world().get_node("Triggers/Collapse").triggered.connect(func(_id: StringName) -> void: clips.append(&"collapse crossed"))
 
-	await route.cross_the_gap()
-	h.check(route.director().is_crossing_lowered(), "the stone did not bring the slab down")
+	# Each part with a mistake in it first, as anyone makes, and everything on the way read.
+	await route.cross_the_gully(true, true)
+	h.check(route.stage("Salvage").has_brass(), "the brass is still in its net")
+	await route.open_the_hollow(true)
+	await route.go_under()
+	await route.turn_the_water(true)
+	await route.fill_the_place(true)
+	h.check(route.stage("Rite").is_taken(), "the stone past the carving still stands")
+	await route.mend_the_image(true)
 	await route.solve_with_one_mistake()
 	h.check(beats == [1, 2, 3], "up to the stones, the beats ran %s" % str(beats))
 	h.check(clips.has(&"collapse crossed"), "the way out did not cross collapse")
 	h.check(route.world().get_node("Triggers/Collapse").enabled, "the outbound crossing consumed collapse")
 	# Along the ground. The third tablet is up on a shelf, and this walk does not need it.
-	for id in [&"lifeboat", &"fish", &"fossil_a", &"tablet_wave", &"crossing_mark", &"fossil_b", &"footprint", &"tablet_kneel", &"mural"]:
+	for id in [&"lifeboat", &"fish", &"fossil_a", &"tablet_wave", &"crossing_mark", &"fossil_b", &"tablet_kneel", &"relief", &"footprint", &"mural"]:
 		h.check(route.captions.has(id), "the walk never offered %s" % id)
 	h.check(not route.captions.has(&"tablet_eye"), "the ground walk reached the tablet on the shelf")
 	h.check(route.captions.get(&"tablet_wave", "").contains("The waters rose first"), "the first tablet read '%s'" % route.captions.get(&"tablet_wave", ""))
@@ -153,7 +160,9 @@ func test_the_whole_game_can_be_played_from_new_game_to_the_ending_and_back_to_a
 	await h.wait_for_control(again.player())
 	_check_clean_start(h, again, "after the ending")
 	h.check(h.read_storage_file(SAVE_FILE) == SHORE_SAVE, "the new game saved: %s" % h.read_storage_file(SAVE_FILE))
-	# It really plays: the first trigger still fires, once.
+	# It really plays: the Shore's rig is as he first found it, and the first trigger still fires, once.
+	h.check(not again.stage("Salvage").is_across() and not again.stage("Salvage").has_brass(), "the new game kept the spar or the brass")
+	await again.cross_the_gully(false)
 	await again.walk(KEY_D, func() -> bool: return again.director().get_beat() == 1, 900)
 	await h.steps(5)
 	h.check(again.director().get_beat() == 1, "the new game is at beat %d" % again.director().get_beat())

@@ -70,6 +70,17 @@ first-person, after-the-fact voice of the source.
 **Status (M3, accepted 2026-11-10): the route is built, partly greybox.** Target times are for the finished game. The greybox is
 far shorter, because timing is set later by adding content, not walking (risk R11). Where each thing stands: [roadmap](roadmap.md), [M3 package](reviews/m3-review-package.md).
 
+**The expanded route (D137, 2026-12-28; not yet accepted by the owner).** It replaces the old gap, slab and shelf crossing below, and keeps the story, the three tablets, the voiced lines and the one ending.
+
+| Part | The clue | What is decided | A likely mistake, and what it shows |
+|---|---|---|---|
+| Stranded vessel | A line runs taut from the hull to a standing spar beside the gully | Where the line is led and tied, before the peg is knocked out | At once: the spar comes back at him. Haul and try again |
+| Shifting seabed | A carved beam with weights | Which stone, in which order, and where on the beam | One stone alone lifts the wrong end |
+| Forgotten temple | Water that can be followed along its channels | Which way each of three stones sends it | It fills a bowl, or runs away into the rock |
+| Missing pilgrim | A gap among walkers, and those who wait for them | Where the light stands, where he stands, and which way he faces | His shadow walks on into the water with the others |
+| Monolith | Lines that break at the panels' edges | How each panel is turned, then the stones' order | The stones light the first break and go dark |
+| Escape | The ground he knows, changed | Over the top, or down through the flooding temple | None is fatal: the sea only comes nearer |
+
 **Connections through the route (owner, 2026-11-04).** One mark, an eye above a line of waves, runs through the whole game, and nothing needs it to be noticed:
 
 | Where | What is there | If it is missed |

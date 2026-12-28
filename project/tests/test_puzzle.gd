@@ -7,7 +7,7 @@ const AWAKENED_BEAT := 3
 const KNEEL_X := 3990.0
 const EYE_X := 4080.0
 const WAVE_X := 4170.0
-const MURAL_X := 3898.0
+const MURAL_X := 3830.0
 const REJECTED_TEXT := "The stones grind and go dark."
 const ACCEPTED_TEXT := "The stone lights, and holds."
 
@@ -17,6 +17,8 @@ func _world(h, beat := MONOLITH_BEAT) -> Node2D:
 	world.get_node("GameDirector").set_start_beat(beat)
 	await h.load_with(world)
 	await h.landed_on_floor(world.get_node("Player"))
+	# The stones only listen once the image beside them is whole. test_journey.gd has that rule; these are the stones'.
+	world.get_node("Monolith/Panels").restore_whole()
 	return world
 
 
@@ -311,8 +313,8 @@ func test_each_tablet_shows_its_own_line_in_the_story_order(h) -> void:
 		h.check(tablets[pair[0]].caption.contains(pair[1]), "tablet %d reads '%s'" % [pair[0], tablets[pair[0]].caption])
 		h.check(not tablets[pair[0]].one_shot, "a tablet is one-shot")
 	for tablet in tablets:
-		# The third stands up on the shelf.
-		var y := -38.0 if tablet.name == "TabletEye" else -2.0
+		# The second lies down in the temple, and the third stands up on the shelf.
+		var y: float = {"TabletWave": -2.0, "TabletKneel": 238.0, "TabletEye": -38.0}[String(tablet.name)]
 		await h.stand_at(_player(h), Vector2(tablet.global_position.x, y))
 		await h.tap_key(KEY_E)
 		h.check(_caption(h).text == tablet.caption, "at %s the caption reads '%s'" % [tablet.name, _caption(h).text])

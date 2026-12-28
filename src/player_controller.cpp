@@ -167,6 +167,12 @@ void PlayerController::_physics_process(double p_delta) {
 	update_sprite(get_global_position().x - previous_x, static_cast<float>(p_delta));
 	update_footsteps(get_global_position().x - previous_x, result.landed);
 
+	// For the same driver: where he is, as anyone can see.
+	const Vector2 stands = get_global_position();
+	if (stands.distance_squared_to(said_at_) >= 4.0f) {
+		said_at_ = stands;
+		print_verbose("dagon: at ", static_cast<int>(std::lround(stands.x)), " ", static_cast<int>(std::lround(stands.y)));
+	}
 	if (result.landed) {
 		// For the exported-route driver, which hops the moment the sailor lands, as a player climbing does.
 		print_verbose("dagon: landed");

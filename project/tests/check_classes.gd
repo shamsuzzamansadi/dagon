@@ -47,9 +47,39 @@ const EXPECTED := {
 	},
 	"GameDirector": {
 		"base": "Node",
-		"properties": ["player_path", "hud_path", "kill_plane_path", "camera_rig_path", "atmosphere_path", "cinematics_path", "monolith_gate_path", "puzzle_path", "mural_path", "mural_solved_line", "background_path", "background_triggers", "awakened_visuals", "checkpoints", "story_triggers", "ending_scene", "flee_timeout"],
-		"methods": ["wake", "restart_checkpoint", "get_active_checkpoint", "get_beat", "is_safe_to_save", "is_in_final_sequence", "set_start_beat", "get_start_beat", "fade_in", "show_notice", "on_puzzle_solved", "start_cinematic", "finalize_cinematic", "is_cinematic_active", "get_generation", "get_active_clip", "has_pending_event", "is_recovery_pending", "get_flee_elapsed", "haptic_cue"],
+		"properties": ["player_path", "hud_path", "kill_plane_path", "camera_rig_path", "atmosphere_path", "cinematics_path", "monolith_gate_path", "puzzle_path", "mural_path", "mural_solved_line", "background_path", "background_triggers", "awakened_visuals", "checkpoints", "story_triggers", "ending_scene", "flee_timeout", "tide_max_lead", "waypoint_marks", "salvage_path", "balance_path", "temple_path", "rite_path", "panels_path", "hall_trigger_path", "parapet_path"],
+		"methods": ["wake", "restart_checkpoint", "get_active_checkpoint", "get_beat", "is_safe_to_save", "is_in_final_sequence", "set_start_beat", "get_start_beat", "fade_in", "show_notice", "on_puzzle_solved", "start_cinematic", "finalize_cinematic", "is_cinematic_active", "get_generation", "get_active_clip", "has_pending_event", "is_recovery_pending", "get_flee_elapsed", "set_start_waypoint", "get_start_waypoint", "get_waypoint", "haptic_cue"],
 		"signals": ["checkpoint_reached", "player_respawned", "beat_changed", "cinematic_started", "cinematic_finalized", "overlap_rechecked", "contract_error", "background_event_started"],
+	},
+	"SalvageSite": {
+		"base": "Stage",
+		"properties": [],
+		"methods": ["restore_done", "is_across", "has_brass", "get_spar", "is_moving"],
+		"signals": ["spar_settled", "brass_taken"],
+	},
+	"SeabedBalance": {
+		"base": "Stage",
+		"properties": [],
+		"methods": ["restore_open", "flood", "is_open", "is_moving", "get_tilt", "get_near_stone", "get_far_stone"],
+		"signals": ["opened"],
+	},
+	"TempleWaters": {
+		"base": "Stage",
+		"properties": [],
+		"methods": ["restore_solved", "flood", "is_solved", "get_outlet", "get_face", "get_level", "get_lift", "is_lift_moving"],
+		"signals": ["solved"],
+	},
+	"ProcessionRite": {
+		"base": "Stage",
+		"properties": [],
+		"methods": ["restore_taken", "is_taken", "get_light", "get_misses", "is_answering", "is_seal_down"],
+		"signals": ["answered"],
+	},
+	"MuralPanels": {
+		"base": "Stage",
+		"properties": [],
+		"methods": ["press", "restore_whole", "is_whole", "is_fixed", "get_first_break", "get_turns", "is_running"],
+		"signals": ["passed", "broken", "made_whole"],
 	},
 	"GameSession": {
 		"base": "Node",

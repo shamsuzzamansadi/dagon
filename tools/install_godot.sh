@@ -35,7 +35,13 @@ if [ ! -x "${dest}/${executable}" ]; then
 	curl -fsSL --retry 3 -o "${download_dir}/${archive}" "${base}/${archive}"
 	curl -fsSL --retry 3 -o "${download_dir}/SHA512-SUMS.txt" "${base}/SHA512-SUMS.txt"
 	(cd "$download_dir" && grep " ${archive}\$" SHA512-SUMS.txt | check_sha512 >&2)
-	unzip -qo "${download_dir}/${archive}" -d "$dest"
+	# GitHub's Windows runners no longer have unzip in this shell (2026-12-28). Where it exists it is kept: on macOS it
+	# also restores the links inside the app, which Python's zipfile does not.
+	if command -v unzip > /dev/null 2>&1; then
+		unzip -qo "${download_dir}/${archive}" -d "$dest"
+	else
+		"$(command -v python || command -v python3)" -I -m zipfile -e "${download_dir}/${archive}" "$dest"
+	fi
 	chmod +x "${dest}/${executable}"
 fi
 echo "${dest}/${executable}"
