@@ -97,6 +97,7 @@ protected:
 	static void _bind_methods();
 
 private:
+	godot::Vector2 said_at_;
 	void update_facing(float p_axis);
 	void update_sprite(float p_moved_pixels, float p_delta);
 	void update_footsteps(float p_moved_pixels, bool p_landed);

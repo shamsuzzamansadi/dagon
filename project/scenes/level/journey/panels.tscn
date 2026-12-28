@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/journey/panel_source.png" id="t_panel_source"]
+[ext_resource type="Texture2D" path="res://assets/journey/panel_0.png" id="t_panel_0"]
+[ext_resource type="Texture2D" path="res://assets/journey/panel_0_lit.png" id="t_panel_0_lit"]
+[ext_resource type="Texture2D" path="res://assets/journey/panel_1.png" id="t_panel_1"]
+[ext_resource type="Texture2D" path="res://assets/journey/panel_1_lit.png" id="t_panel_1_lit"]
+[ext_resource type="Texture2D" path="res://assets/journey/panel_2.png" id="t_panel_2"]
+[ext_resource type="Texture2D" path="res://assets/journey/panel_2_lit.png" id="t_panel_2_lit"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/stone_accept.ogg" id="a_accept"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/stone_reject.ogg" id="a_reject"]
+
+[sub_resource type="RectangleShape2D" id="box_20x24"]
+size = Vector2(20, 24)
+
+[node name="Panels" type="MuralPanels"]
+
+[node name="Source" type="Sprite2D" parent="."]
+position = Vector2(3834, -39)
+texture = ExtResource("t_panel_source")
+centered = false
+
+[node name="Panel0" type="Interactable" parent="."]
+position = Vector2(3864, -14)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"panel_0"
+cooldown = 0.0
+prompt = "Turn the panel"
+
+[node name="Shape" type="CollisionShape2D" parent="Panel0"]
+shape = SubResource("box_20x24")
+
+[node name="Drawn" type="Node2D" parent="Panel0"]
+position = Vector2(0, -32)
+
+[node name="Art" type="Sprite2D" parent="Panel0/Drawn"]
+position = Vector2(-17, -17)
+texture = ExtResource("t_panel_0")
+centered = false
+
+[node name="Lit" type="Sprite2D" parent="Panel0/Drawn"]
+position = Vector2(-17, -17)
+texture = ExtResource("t_panel_0_lit")
+centered = false
+visible = false
+light_mask = 2
+
+[node name="Spill0" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.498, 0.659, 0.604, 1)
+polygon = PackedVector2Array(3845, -37, 3849, -37, 3850, -16, 3853, -6, 3841, -6, 3844, -16)
+
+[node name="Panel1" type="Interactable" parent="."]
+position = Vector2(3898, -14)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"panel_1"
+cooldown = 0.0
+prompt = "Turn the panel"
+
+[node name="Shape" type="CollisionShape2D" parent="Panel1"]
+shape = SubResource("box_20x24")
+
+[node name="Drawn" type="Node2D" parent="Panel1"]
+position = Vector2(0, -32)
+
+[node name="Art" type="Sprite2D" parent="Panel1/Drawn"]
+position = Vector2(-17, -17)
+texture = ExtResource("t_panel_1")
+centered = false
+
+[node name="Lit" type="Sprite2D" parent="Panel1/Drawn"]
+position = Vector2(-17, -17)
+texture = ExtResource("t_panel_1_lit")
+centered = false
+visible = false
+light_mask = 2
+
+[node name="Spill1" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.498, 0.659, 0.604, 1)
+polygon = PackedVector2Array(3879, -37, 3883, -37, 3884, -16, 3887, -6, 3875, -6, 3878, -16)
+
+[node name="Panel2" type="Interactable" parent="."]
+position = Vector2(3932, -14)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"panel_2"
+cooldown = 0.0
+prompt = "Turn the panel"
+
+[node name="Shape" type="CollisionShape2D" parent="Panel2"]
+shape = SubResource("box_20x24")
+
+[node name="Drawn" type="Node2D" parent="Panel2"]
+position = Vector2(0, -32)
+
+[node name="Art" type="Sprite2D" parent="Panel2/Drawn"]
+position = Vector2(-17, -17)
+texture = ExtResource("t_panel_2")
+centered = false
+
+[node name="Lit" type="Sprite2D" parent="Panel2/Drawn"]
+position = Vector2(-17, -17)
+texture = ExtResource("t_panel_2_lit")
+centered = false
+visible = false
+light_mask = 2
+
+[node name="Spill2" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.498, 0.659, 0.604, 1)
+polygon = PackedVector2Array(3913, -37, 3917, -37, 3918, -16, 3921, -6, 3909, -6, 3912, -16)
+
+[node name="TurnSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(3898, -30)
+stream = ExtResource("a_accept")
+bus = &"Effects"
+volume_db = -8.0
+pitch_scale = 0.7
+
+[node name="BreakSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(3898, -30)
+stream = ExtResource("a_reject")
+bus = &"Effects"

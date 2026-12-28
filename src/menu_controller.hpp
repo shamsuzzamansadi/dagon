@@ -156,7 +156,7 @@ private:
 	void ask_confirm(ConfirmAction p_action, const godot::String &p_message, const godot::String &p_ok_text);
 	godot::String quit_message(ConfirmAction p_action);
 	void write_new_game();
-	void start_session(core::Beat p_beat, bool p_show_intro, bool p_waking = false, bool p_seamless = false);
+	void start_session(const core::SaveData &p_save, bool p_show_intro, bool p_waking = false, bool p_seamless = false);
 	void begin_prologue();
 	void show_next_ending_line();
 	bool is_sequence() const { return mode_ == MODE_ENDING || mode_ == MODE_PROLOGUE; }

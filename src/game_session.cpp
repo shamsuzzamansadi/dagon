@@ -25,6 +25,8 @@ const char *const SAVE_FAILED_NOTICE = "Could not save this checkpoint";
 
 void GameSession::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("set_start", "beat", "persisted", "show_intro"), &GameSession::set_start);
+	ClassDB::bind_method(D_METHOD("set_start_waypoint", "waypoint"), &GameSession::set_start_waypoint);
+	ClassDB::bind_method(D_METHOD("get_session_waypoint"), &GameSession::get_session_waypoint);
 	ClassDB::bind_method(D_METHOD("set_waking", "waking"), &GameSession::set_waking);
 	ClassDB::bind_method(D_METHOD("is_waking"), &GameSession::is_waking);
 	ClassDB::bind_method(D_METHOD("set_active_device", "device"), &GameSession::set_active_device);
@@ -54,6 +56,11 @@ void GameSession::set_start(int p_beat, bool p_persisted, bool p_show_intro) {
 	session_beat_ = p_beat;
 	persisted_beat_ = p_persisted ? p_beat : -1;
 	show_intro_ = p_show_intro;
+}
+
+void GameSession::set_start_waypoint(int p_waypoint) {
+	session_waypoint_ = p_waypoint;
+	persisted_waypoint_ = p_waypoint;
 }
 
 void GameSession::set_active_device(int p_device) {
@@ -122,6 +129,7 @@ void GameSession::build_world() {
 	GameDirector *director = world->get_node<GameDirector>(director_path_);
 	if (director != nullptr) {
 		director->set_start_beat(session_beat_);
+		director->set_start_waypoint(session_waypoint_);
 		director->connect("checkpoint_reached", callable_mp(this, &GameSession::on_checkpoint_reached));
 	} else {
 		ERR_PRINT("GameSession: director_path does not point to a GameDirector in the world.");
@@ -167,6 +175,7 @@ void GameSession::on_checkpoint_reached(int p_beat) {
 	}
 	// First the session value, so a failed write cannot lose it.
 	session_beat_ = p_beat;
+	session_waypoint_ = director_.get() != nullptr ? director_.get()->get_waypoint() : 0;
 	const bool saved = write_session_checkpoint();
 	if (GameDirector *director = director_.get()) {
 		director->show_notice(saved ? SAVED_NOTICE : SAVE_FAILED_NOTICE);
@@ -181,10 +190,12 @@ bool GameSession::write_session_checkpoint() {
 	}
 	core::SaveData save;
 	save.beat = static_cast<core::Beat>(session_beat_);
+	save.waypoint = static_cast<core::Waypoint>(session_waypoint_);
 	if (!storage::save_game(save)) {
 		return false;
 	}
 	persisted_beat_ = session_beat_;
+	persisted_waypoint_ = session_waypoint_;
 	return true;
 }
 

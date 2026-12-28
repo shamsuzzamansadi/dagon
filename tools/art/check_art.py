@@ -14,6 +14,7 @@ from PIL import Image
 
 from gen_sailor import FRAME_H, FRAME_W, STEP
 from gen_shore import GROUND_ROW
+import journey_geometry as geometry
 from palette import ALLOWED, rgba
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -21,6 +22,8 @@ OUT = ROOT / "project" / "assets" / "shore"
 SCENE = ROOT / "project" / "scenes" / "level" / "shore.tscn"
 UI_OUT = ROOT / "project" / "assets" / "ui"
 # light.png is a light mask, not artwork: its values multiply the lantern colour.
+JOURNEY_OUT = ROOT / "project" / "assets" / "journey"
+JOURNEY_ARTWORK = sorted(path.stem for path in JOURNEY_OUT.glob("*.png"))
 ARTWORK = ["sky", "clouds", "far", "glints", "flats", "bank", "terrain", "foreground", "fish", "boat", "sailor", "talisman", "tentacle", "ribs"]
 REVEAL_OUT = ROOT / "project" / "assets" / "reveal"
 # Not dagon_*_reach: those are data, how far each pixel lies from the ridge, for the reveal's shader (D119).
@@ -31,7 +34,7 @@ CAVE_ARTWORK = ["cave_front", "cave_wall", "abyss_far", "ritual_far", "foregroun
 ABYSS_OUT = ROOT / "project" / "assets" / "abyss"
 ABYSS_TILES = 4
 ABYSS_ARTWORK = [f"abyss_ground_{i}" for i in range(ABYSS_TILES)] + ["abyss_far_plain", "abyss_escarpment", "abyss_slab", "abyss_stone", "abyss_canyon", "abyss_statues",
-    "abyss_gate", "abyss_trench", "abyss_trench_water", "abyss_trench_surge", "abyss_mural_lit", "abyss_mural_fragments",
+    "abyss_gate", "abyss_seal", "abyss_walker", "abyss_sailor", "abyss_trench", "abyss_trench_water", "abyss_trench_surge", "abyss_mural_lit", "abyss_mural_fragments",
     "abyss_tide"] + [f"abyss_{kind}_{n}" for kind in ("rock", "dust") for n in ("near", "mid", "far")] + [f"abyss_glyph{n}{lit}" for n in ("kneel", "eye", "wave") for lit in ("", "_lit")]
 ABYSS_X0 = 1440
 ABYSS_GROUND = range(1440, 4520)
@@ -67,6 +70,10 @@ def collision_polygon():
 
 def collision_top(polygon, x):
     """The highest point of the collision at world x."""
+    if x < 1576:
+        polygon = geometry.WEST
+    else:
+        return geometry.surface_y(geometry.SURFACE, x)
     tops = []
     for (x0, y0), (x1, y1) in zip(polygon, polygon[1:] + polygon[:1]):
         if min(x0, x1) <= x < max(x0, x1):
@@ -82,6 +89,11 @@ def check_surface(problems):
     for x in OPEN_GROUND:
         top = collision_top(polygon, x + 0.5)
         surface = round(top) + GROUND_ROW
+        if geometry.GULLY[0] <= x < geometry.GULLY[1]:
+            # Down in the gully the far wall is drawn behind him, so only that its floor is there can be read.
+            if any(terrain.getpixel((x, y))[3] == 0 for y in range(surface, terrain.height)):
+                problems.append(f"gully column {x} has no floor at row {surface}")
+            continue
         solid = [y for y in range(surface - HEADROOM_ROWS, terrain.height) if terrain.getpixel((x, y))[3] != 0]
         first = solid[0]
         if solid != list(range(first, terrain.height)):
@@ -374,12 +386,12 @@ def main():
         image = Image.open(UI_OUT / f"{name}.png").convert("RGBA")
         if {c for _, c in image.getcolors(1 << 24) if c[3] != 0} - ALLOWED:
             problems.append(f"{name}.png has colours outside the palette")
-    for folder, names in ((CAVE_OUT, CAVE_ARTWORK), (ABYSS_OUT, ABYSS_ARTWORK), (PROLOGUE_OUT, PROLOGUE_ARTWORK), (REVEAL_OUT, REVEAL_ARTWORK)):
+    for folder, names in ((CAVE_OUT, CAVE_ARTWORK), (ABYSS_OUT, ABYSS_ARTWORK), (PROLOGUE_OUT, PROLOGUE_ARTWORK), (REVEAL_OUT, REVEAL_ARTWORK), (JOURNEY_OUT, JOURNEY_ARTWORK)):
         for name in names:
             image = Image.open(folder / f"{name}.png").convert("RGBA")
             if {c for _, c in image.getcolors(1 << 24) if c[3] != 0} - ALLOWED:
                 problems.append(f"{name}.png has colours outside the palette")
-    print(f"palette: checked {len(ARTWORK) + len(CAVE_ARTWORK) + len(ABYSS_ARTWORK) + len(PROLOGUE_ARTWORK) + len(REVEAL_ARTWORK) + 2} images against {len(ALLOWED)} colours")
+    print(f"palette: checked {len(ARTWORK) + len(CAVE_ARTWORK) + len(ABYSS_ARTWORK) + len(PROLOGUE_ARTWORK) + len(REVEAL_ARTWORK) + len(JOURNEY_ARTWORK) + 2} images against {len(ALLOWED)} colours")
 
     # Each foot's sole has its own colour, so its position can be read from the shipped pixels.
     sheet = Image.open(OUT / "sailor.png").convert("RGBA")

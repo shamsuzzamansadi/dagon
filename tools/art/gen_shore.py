@@ -8,6 +8,7 @@ import math
 import random
 
 from art_common import Noise, blank, hline, line, put, ramp
+from journey_geometry import GULLY, GULLY_FLOOR, SHORE_SURFACE, surface_y
 
 HEIGHT = 270
 WORLD_WIDTH = 640
@@ -26,12 +27,10 @@ MUD = ["E0", "E1", "E2", "E3", "E4", "E5"]
 
 
 def ground_height(x):
-    """The walkable profile, above row 220. Same points as the greybox level; rock drawn separately."""
-    points = [(0, 0), (360, 0), (420, 10), (480, 10), (540, 0), (WORLD_WIDTH, 0)]
-    for (x0, y0), (x1, y1) in zip(points, points[1:]):
-        if x0 <= x <= x1:
-            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-    return 0.0
+    """The walkable profile, above row 220, from the level's own geometry. The rock is drawn separately."""
+    if 200 <= x < 240:
+        return 0.0
+    return -float(surface_y(SHORE_SURFACE, x + 0.5))
 
 
 def moon_distance(x, y):
@@ -269,6 +268,7 @@ def terrain(width=WORLD_WIDTH):
         put(img, x, top + 1, "E4" if lit > 0.5 else "E3")
         if noise(x / 5.0, 11.0) > 0.72:
             put(img, x, top, "C6")  # Wet gleam from the moon.
+    draw_gully(img, noise)
     # Stones and shells, in loose clusters.
     for cx, spread, n in ((100, 60, 14), (300, 50, 16), (470, 44, 12), (590, 30, 8)):
         for _ in range(n):
@@ -297,6 +297,21 @@ def terrain(width=WORLD_WIDTH):
     draw_side_cliff(img, noise, width - 1, width - 21, width - 58, -1, 53)
     draw_passage(img, ground, width - 21, width)
     return img
+
+
+def draw_gully(img, noise):
+    """The cut the spar has to cross: the far side of it dark behind, its near lip and its floor picked out."""
+    left, right = GULLY
+    for x in range(left, right):
+        floor = GROUND_ROW - round(ground_height(x))
+        for y in range(GROUND_ROW - 10 + round(10 * (x - left) / (right - left)), floor):
+            depth = (y - GROUND_ROW + 10) / 44.0
+            put(img, x, y, ramp(["C0", "E0", "E1", "E2"], 2.0 - 1.9 * depth + (noise(x / 9.0, y / 7.0) - 0.5), x, y, 0.3))
+        if noise(x / 9.0, 31.0) > 0.4:
+            put(img, x, floor, "T2")
+    for y in range(GROUND_ROW, GROUND_ROW + GULLY_FLOOR):
+        put(img, right, y, "E1")
+        put(img, right + 1, y, "E2")
 
 
 def draw_rock(img, noise, rng):

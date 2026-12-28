@@ -457,6 +457,22 @@ Presentation only. A `StoryTrigger` in `background_triggers`, whose id names a c
 - **So after Restart or Continue:** at the Shore or Abyss, they lie ahead and play when reached, once. At the Monolith or later, never.
 - They are built to be seen without precise timing. The ritual lasts 13 s and starts in the right half of the view, and a test holds a walking player to at least 6 s with its watcher on screen.
 
+### The stages (`src/stage.*` and five nodes; D137 to D140)
+Each problem on the way is a scene in `project/scenes/level/journey/`, whose root is a `Stage`. A `Stage` finds its parts by name among its children, sends presses to its rule, and shows what the rule says. `GameDirector` holds a path to each, restores it, and hears one signal when it is done.
+
+| Node | Rule in `src/core/` | Done when |
+|---|---|---|
+| `SalvageSite` | `Rigging`: what the line is led round and tied to decides how the spar falls | The spar lies across, and the brass is taken |
+| `SeabedBalance` | `Counterpoise`: two stones and which end of the beam goes down | Both lie at the right end |
+| `TempleWaters` | `Channels`: three turning stones, four places the water can end | It fills the counterweight's well |
+| `ProcessionRite` | `Procession`: a light on one of three stands, and his shadow by similar triangles | The shadow is in the empty place, facing the walkers, with no other over it |
+| `MuralPanels` | `Mural`: panels in quarter turns, and lines that must cross each seam | Every seam is crossed. Until then the stones only show the first break |
+
+- **`answer()` and `say()`.** What a stage answers to a press is a caption that never uses up the next press. A line he says has its place and voice, as elsewhere.
+- **Waypoints (D141).** `core::Waypoint` marks progress between beats. `restore_waypoint` rebuilds everything before it, silently; `apply_outcome` does the same for each beat.
+- **The flight (D142).** `core::follow_front` moves the sea. `flood()` on the temple and the hollow sets the way back: the lift comes by itself.
+- **Position lines.** With `--verbose` the player prints `dagon: at x y` for each 2 px, which the exported route driver reads.
+
 ### Input labels (`src/input_labels.*`, `src/core/controller_labels.*`)
 Stateless, and no class. The plain-C++ half decides a controller's family from the driver's name and USB vendor id, and names
 buttons for each family, so it is unit-tested without Godot. The Godot half asks the `Input` singleton and builds the text for the
@@ -529,7 +545,7 @@ state. The checkpoint id is the stable name of its `Marker2D`, and must be the o
 |---|---|---|
 | Shore | Yes, by New Game | Checkpoint 0 |
 | Abyss | Yes | Checkpoint 1, with `enter_abyss` consumed |
-| Monolith | Yes | Checkpoint 2, with `reach_monolith` also consumed |
+| Monolith | Yes | Checkpoint 2, with `reach_monolith` also consumed, and everything before the Monolith done |
 | Awakened | Yes, once `monolith_awaken` has finalized | Checkpoint 3, with the puzzle solved, stones lit and inert, the mural lit with its second caption and the gate open |
 | Witness, Fleeing, Ended | Never | The Awakened save. An unfinished reveal or escape replays ([D27](decisions.md)). |
 
@@ -693,7 +709,7 @@ catches any that do not.
 | Integration | M1: spawn and land; walk distance; jump arc; wall stop; teleport contact invalidation (roadmap M1 7f). M2: focus gained and lost; focused object disabled or freed → focus cleared, no crash; double press → 1 event; Interactable `one_shot`; pausing stops gameplay and the menu still responds; focus and one-level Back; rebinding conflicts, capture cancel, defaults, persistence, corrupt settings. M3: puzzle right, wrong, repeated press and reset; trigger re-entry → 1 beat; **outbound crossing of `collapse` → not consumed, fires later in Fleeing**; player already inside the awaited trigger at beat entry → fires; cinematic lock and unlock; **missing clip, looping clip and watchdog timeout → gate open, camera restored, correct control state, `RevealDone` raised once**; **already-overlapping next trigger during finalization → next cinematic keeps its lock and camera**; **duplicate completion/finalization → outcome applied once**; **stale completion (older generation) → no effect on the newer cinematic**; **entering the kill plane while control is locked → recovered after finalization**; flee timeout → Ended; pause → Restart Checkpoint → unpaused; pause → Quit to Main Menu → New Game → unpaused; ending → main menu → New Game → unpaused; restart resets state; **save and restore at each savable beat: correct world, no clip or cue replayed, consumed triggers stay consumed, never stuck**; **saving refused during a cinematic**; **save written by one process and continued by another, in the same unique test directory**; **New Game with a failed write → stays in the menu, old save unchanged and unread**; **autosave failure → Restart Checkpoint returns to the session checkpoint, Continue after a relaunch to the last valid disk save, and the quit text says so**; **every on-disk state an interrupted replacement can leave → a usable save loads, and a corrupt primary never overwrites a valid backup**; **repeated restart → pause reset, no duplicate events, nothing left from the old world**; **every scene that reads files in `_ready` uses the test directory**; missing, corrupt and incompatible saves; New Game confirmation; Continue's text for an Awakened save; wiring check | Hand-rolled headless SceneTree runner (~80 lines, no GUT); rules below | CI Linux |
 | Smoke | Main scene and greybox scene each run 600 frames with no `ERROR:` lines | `--headless --quit-after 600` piped through grep | CI Linux and Windows |
 | Exported pack | The whole integration suite again, on the exported `dagon.pck` (D38). A test of source scenes cannot see what the export changes. | `DAGON_TEST_PACK`, in `tools/export_check.sh` | CI Linux and Windows |
-| Exported route | The release build as shipped, in its own window, played from New Game to the ending and back to the main menu with real window-system keys: reading everything on the way, then directly, then by waiting out the flee, and Continue afterwards. It reports time per act. It reads what a player sees from `--verbose`, and has no code of its own in the build ([D51](decisions.md)). | `tools/route_check.py` | CI Linux, under Xvfb, with XTEST keys. CI Windows, with window messages |
+| Exported route | The release build as shipped, in its own window, played from New Game to the ending and back to the main menu with real window-system keys: reading everything on the way, then directly, then by waiting out the flee, and Continue afterwards. With `--explore` it also plays both levels of the first shelf and goes back along the second for the third tablet, and fails unless each was read; CI does not run that one. It reports time per act, and for the stone past the first shelf apart. It reads what a player sees from `--verbose`, and has no code of its own in the build ([D51](decisions.md)). | `tools/route_check.py` | CI Linux, under Xvfb, with XTEST keys. CI Windows, with window messages |
 | Export | Linux and Windows release exports build. The Linux export runs `--quit-after 300` with exit 0 and no errors. | `--export-release` | CI Linux (export); Windows run is manual or on a Windows runner |
 | Manual | Feel, readability, pacing, a full playthrough on Windows and Linux, menus and rebinding on a physical keyboard and controller, quit and relaunch, and audio, which is not complete until a person has heard it in gameplay | Checklist per milestone | Human |
 

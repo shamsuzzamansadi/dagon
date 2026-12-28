@@ -49,10 +49,10 @@ const STILLS := [
 	["flee-2-rock-across-the-way", "Atmosphere", &"beat_fleeing", 2.8, Vector2(4240, -2)],
 	["flee-3-the-last-rock", "Atmosphere", &"beat_fleeing", 5.6, Vector2(3990, -2)],
 	["flee-4-the-sea-coming", "Atmosphere", &"beat_fleeing", 4.0, Vector2(4330, -2)],
-	["collapse-1-falling", "Cinematics", &"collapse", 1.0, Vector2(3760, -2)],
-	["collapse-2-lying-still", "Cinematics", &"collapse", 2.4, Vector2(3760, -2)],
-	["collapse-3-the-sea-comes", "Cinematics", &"collapse", 3.6, Vector2(3760, -2)],
-	["collapse-4-the-sea-over-him", "Cinematics", &"collapse", 4.5, Vector2(3760, -2)],
+	["collapse-1-falling", "Cinematics", &"collapse", 1.0, Vector2(1700, -2)],
+	["collapse-2-lying-still", "Cinematics", &"collapse", 2.4, Vector2(1700, -2)],
+	["collapse-3-the-sea-comes", "Cinematics", &"collapse", 3.6, Vector2(1700, -2)],
+	["collapse-4-the-sea-over-him", "Cinematics", &"collapse", 4.5, Vector2(1700, -2)],
 ]
 
 

@@ -5,19 +5,25 @@
 #include "core/story_progress.hpp"
 #include "hud.hpp"
 #include "interactable.hpp"
+#include "mural_panels.hpp"
 #include "node_ref.hpp"
 #include "player_controller.hpp"
+#include "procession_rite.hpp"
 #include "puzzle_controller.hpp"
+#include "salvage_site.hpp"
+#include "seabed_balance.hpp"
 #include "story_trigger.hpp"
+#include "temple_waters.hpp"
 
 #include <godot_cpp/classes/animation_player.hpp>
 #include <godot_cpp/classes/audio_stream_player2d.hpp>
 #include <godot_cpp/classes/canvas_item.hpp>
 #include <godot_cpp/classes/collision_object2d.hpp>
 #include <godot_cpp/classes/marker2d.hpp>
-#include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/node.hpp>
+#include <godot_cpp/classes/node2d.hpp>
 #include <godot_cpp/classes/packed_scene.hpp>
+#include <godot_cpp/classes/sprite2d.hpp>
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/node_path.hpp>
 #include <godot_cpp/variant/packed_float32_array.hpp>
@@ -49,6 +55,11 @@ public:
 	void set_start_beat(int p_beat) { start_beat_ = p_beat; }
 	int get_start_beat() const { return start_beat_; }
 
+	// A checkpoint inside the start beat, or none. One that belongs to another beat is ignored.
+	void set_start_waypoint(int p_waypoint) { start_waypoint_ = p_waypoint; }
+	int get_start_waypoint() const { return start_waypoint_; }
+	int get_waypoint() const { return static_cast<int>(waypoint_); }
+
 	int get_beat() const { return static_cast<int>(progress_.beat()); }
 	// The checkpoint that a fall returns to. The final sequence has none of its own.
 	int get_active_checkpoint() const { return static_cast<int>(core::checkpoint_beat(progress_.beat())); }
@@ -73,9 +84,7 @@ public:
 	bool is_recovery_pending() const { return recovery_pending_; }
 	double get_flee_elapsed() const { return flee_elapsed_; }
 	// Where the returning sea has reached, this far into the flee.
-	float get_tide_front() const { return core::tide_front(tide_, flee_elapsed_); }
-	bool is_crossing_lowered() const { return crossing_lowered_; }
-	bool is_crossing_moving() const { return crossing_moving_; }
+	float get_tide_front() const { return tide_front_; }
 
 	void fade_in();
 	// A new game opens on him getting up beside the boat: a locking cinematic like any other, so control returns when
@@ -132,24 +141,28 @@ public:
 	float get_tide_delay() const { return tide_.delay; }
 	void set_flee_look_ahead(float p_value) { flee_look_ahead_ = p_value; }
 	float get_flee_look_ahead() const { return flee_look_ahead_; }
-	void set_crossing_path(const godot::NodePath &p_value) { crossing_path_ = p_value; }
-	godot::NodePath get_crossing_path() const { return crossing_path_; }
-	void set_crossing_trigger_path(const godot::NodePath &p_value) { crossing_trigger_path_ = p_value; }
-	godot::NodePath get_crossing_trigger_path() const { return crossing_trigger_path_; }
-	void set_crossing_sound_path(const godot::NodePath &p_value) { crossing_sound_path_ = p_value; }
-	godot::NodePath get_crossing_sound_path() const { return crossing_sound_path_; }
-	void set_crossing_raised_rotation(float p_value) { crossing_raised_rotation_ = p_value; }
-	float get_crossing_raised_rotation() const { return crossing_raised_rotation_; }
-	void set_crossing_line(const godot::StringName &p_value) { crossing_line_ = p_value; }
-	godot::StringName get_crossing_line() const { return crossing_line_; }
-	void set_crossing_weight_path(const godot::NodePath &p_value) { crossing_weight_path_ = p_value; }
-	godot::NodePath get_crossing_weight_path() const { return crossing_weight_path_; }
-	void set_crossing_weight_rest(const godot::Vector2 &p_value) { crossing_weight_rest_ = p_value; }
-	godot::Vector2 get_crossing_weight_rest() const { return crossing_weight_rest_; }
-	void set_crossing_fall_seconds(float p_value) { crossing_fall_seconds_ = p_value; }
-	float get_crossing_fall_seconds() const { return crossing_fall_seconds_; }
-	void set_crossing_lower_seconds(float p_value) { crossing_lower_seconds_ = p_value; }
-	float get_crossing_lower_seconds() const { return crossing_lower_seconds_; }
+	// The problems on the way, in the order they are met.
+	void set_salvage_path(const godot::NodePath &p_value) { salvage_path_ = p_value; }
+	godot::NodePath get_salvage_path() const { return salvage_path_; }
+	void set_balance_path(const godot::NodePath &p_value) { balance_path_ = p_value; }
+	godot::NodePath get_balance_path() const { return balance_path_; }
+	void set_temple_path(const godot::NodePath &p_value) { temple_path_ = p_value; }
+	godot::NodePath get_temple_path() const { return temple_path_; }
+	void set_rite_path(const godot::NodePath &p_value) { rite_path_ = p_value; }
+	godot::NodePath get_rite_path() const { return rite_path_; }
+	void set_panels_path(const godot::NodePath &p_value) { panels_path_ = p_value; }
+	godot::NodePath get_panels_path() const { return panels_path_; }
+	// One Marker2D per waypoint after none, in order.
+	void set_waypoint_marks(const godot::Array &p_value) { waypoint_mark_paths_ = p_value; }
+	godot::Array get_waypoint_marks() const { return waypoint_mark_paths_; }
+	// Entered on the way into the hall under the ribs.
+	void set_hall_trigger_path(const godot::NodePath &p_value) { hall_trigger_path_ = p_value; }
+	godot::NodePath get_hall_trigger_path() const { return hall_trigger_path_; }
+	// The parapet over the hollow, which comes down when the world gives way and leaves its steps to climb.
+	void set_parapet_path(const godot::NodePath &p_value) { parapet_path_ = p_value; }
+	godot::NodePath get_parapet_path() const { return parapet_path_; }
+	void set_tide_max_lead(float p_value) { tide_.max_lead = p_value; }
+	float get_tide_max_lead() const { return tide_.max_lead; }
 	void set_breath_path(const godot::NodePath &p_value) { breath_path_ = p_value; }
 	godot::NodePath get_breath_path() const { return breath_path_; }
 	// One per beat, in beat order. An empty entry is silence in that beat.
@@ -178,7 +191,6 @@ private:
 
 	void on_story_trigger(const godot::StringName &p_trigger_id);
 	void on_background_trigger(const godot::StringName &p_trigger_id);
-	void on_crossing_trigger(const godot::StringName &p_trigger_id);
 	void on_out_of_bounds(const godot::StringName &p_trigger_id);
 	void on_animation_finished(const godot::StringName &p_clip);
 
@@ -195,14 +207,15 @@ private:
 	void set_player_control(bool p_enabled);
 	void restore_camera();
 	void open_gate();
+	void reach_waypoint(core::Waypoint p_waypoint);
+	void on_hall_trigger(const godot::StringName &p_trigger_id);
+	void on_temple_solved();
+	void on_mural_whole();
+	// What was done before this waypoint, as though it had just been.
+	void restore_waypoint(core::Waypoint p_waypoint);
+	const godot::Marker2D *active_mark() const;
+	void bring_down_parapet();
 	void bring_down_rockfall();
-	void lower_crossing(bool p_instant);
-	void update_crossing(double p_delta);
-	void release_crossing_weight();
-	void rest_crossing_weight();
-	godot::Vector2 crossing_point(float p_rotation, const godot::Vector2 &p_local) const;
-	// The slab's angle as last set. Its node reports the old one until the next physics step.
-	void set_crossing_angle(godot::Node2D *p_crossing, float p_angle);
 	void update_flee(double p_delta);
 	void play_breath(core::Beat p_beat);
 	void play_atmosphere(core::Beat p_beat, bool p_instant);
@@ -233,15 +246,14 @@ private:
 	godot::NodePath tide_path_;
 	core::TideParams tide_;
 	float flee_look_ahead_ = -60.0f;
-	godot::NodePath crossing_path_;
-	godot::NodePath crossing_trigger_path_;
-	godot::NodePath crossing_sound_path_;
-	float crossing_raised_rotation_ = 0.0f;
-	float crossing_lower_seconds_ = 0.5f;
-	godot::NodePath crossing_weight_path_;
-	godot::Vector2 crossing_weight_rest_;
-	float crossing_fall_seconds_ = 0.4f;
-	godot::StringName crossing_line_;
+	godot::NodePath salvage_path_;
+	godot::NodePath balance_path_;
+	godot::NodePath temple_path_;
+	godot::NodePath rite_path_;
+	godot::NodePath panels_path_;
+	godot::Array waypoint_mark_paths_;
+	godot::NodePath hall_trigger_path_;
+	godot::NodePath parapet_path_;
 	godot::NodePath breath_path_;
 	godot::Array breath_streams_;
 	godot::PackedFloat32Array idle_speeds_;
@@ -256,10 +268,11 @@ private:
 	NodeRef<godot::CollisionObject2D> monolith_gate_;
 	NodeRef<godot::CollisionObject2D> rockfall_;
 	NodeRef<godot::Node2D> tide_node_;
-	NodeRef<godot::Node2D> crossing_;
-	NodeRef<Interactable> crossing_trigger_;
-	NodeRef<godot::Node2D> crossing_weight_;
-	NodeRef<godot::AudioStreamPlayer2D> crossing_sound_;
+	NodeRef<SalvageSite> salvage_;
+	NodeRef<SeabedBalance> balance_;
+	NodeRef<TempleWaters> temple_;
+	NodeRef<ProcessionRite> rite_;
+	NodeRef<MuralPanels> panels_;
 	NodeRef<godot::AudioStreamPlayer2D> breath_;
 	NodeRef<PuzzleController> puzzle_;
 	NodeRef<Interactable> mural_;
@@ -270,6 +283,9 @@ private:
 
 	core::StoryProgress progress_;
 	int start_beat_ = 0;
+	int start_waypoint_ = 0;
+	core::Waypoint waypoint_ = core::Waypoint::None;
+	float tide_front_ = 0.0f;
 	int input_device_ = -1;
 
 	std::optional<ActiveCinematic> active_;
@@ -280,12 +296,7 @@ private:
 	bool recovery_pending_ = false;
 	double flee_elapsed_ = 0.0;
 	bool ending_started_ = false;
-	bool crossing_lowered_ = false;
-	bool crossing_moving_ = false;
-	double crossing_elapsed_ = 0.0;
-	bool crossing_falling_ = false;
-	float crossing_angle_ = 0.0f;
-	godot::Vector2 crossing_weight_from_;
+
 };
 
 } // namespace dagon

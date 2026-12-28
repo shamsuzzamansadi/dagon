@@ -40,6 +40,18 @@ void CameraRig::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_lock_speed"), &CameraRig::get_lock_speed);
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "lock_speed"), "set_lock_speed", "get_lock_speed");
 
+	ClassDB::bind_method(D_METHOD("set_deep_from_y", "value"), &CameraRig::set_deep_from_y);
+	ClassDB::bind_method(D_METHOD("get_deep_from_y"), &CameraRig::get_deep_from_y);
+	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "deep_from_y"), "set_deep_from_y", "get_deep_from_y");
+	ClassDB::bind_method(D_METHOD("set_deep_bottom", "value"), &CameraRig::set_deep_bottom);
+	ClassDB::bind_method(D_METHOD("get_deep_bottom"), &CameraRig::get_deep_bottom);
+	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "deep_bottom"), "set_deep_bottom", "get_deep_bottom");
+	ClassDB::bind_method(D_METHOD("set_dip_zone", "value"), &CameraRig::set_dip_zone);
+	ClassDB::bind_method(D_METHOD("get_dip_zone"), &CameraRig::get_dip_zone);
+	ADD_PROPERTY(PropertyInfo(Variant::VECTOR2, "dip_zone"), "set_dip_zone", "get_dip_zone");
+	ClassDB::bind_method(D_METHOD("set_dip", "value"), &CameraRig::set_dip);
+	ClassDB::bind_method(D_METHOD("get_dip"), &CameraRig::get_dip);
+	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "dip"), "set_dip", "get_dip");
 	ClassDB::bind_method(D_METHOD("set_max_shake", "value"), &CameraRig::set_max_shake);
 	ClassDB::bind_method(D_METHOD("get_max_shake"), &CameraRig::get_max_shake);
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "max_shake"), "set_max_shake", "get_max_shake");
@@ -82,6 +94,8 @@ void CameraRig::_process(double p_delta) {
 	if (target == nullptr) {
 		return;
 	}
+	update_depth(*target, static_cast<float>(p_delta));
+	depth_started_ = true;
 	if (pixel_lock_) {
 		place_locked(*target, static_cast<float>(p_delta));
 	} else {
@@ -113,11 +127,44 @@ void CameraRig::restore_view(Node2D *p_target) {
 	set_target(p_target);
 	set_zoom(default_zoom_);
 	set_limit(SIDE_LEFT, default_limit_left_);
-	set_limit(SIDE_TOP, default_limit_top_);
 	set_limit(SIDE_RIGHT, default_limit_right_);
-	set_limit(SIDE_BOTTOM, default_limit_bottom_);
+	set_depth_limits();
 	trauma_ = 0.0f;
 	set_offset(Vector2());
+}
+
+static float smooth_dip(float p_t) {
+	const float t = std::clamp(p_t, 0.0f, 1.0f);
+	return t * t * (3.0f - 2.0f * t);
+}
+
+// Only the sailor takes the view down with him. A clip that looks at a mark up here leaves it as it is.
+void CameraRig::update_depth(const Node2D &p_target, float p_delta) {
+	if (deep_bottom_ <= static_cast<float>(default_limit_bottom_) || Object::cast_to<PlayerController>(&p_target) == nullptr) {
+		return;
+	}
+	// The view goes down as he does, and is as deep as it goes by the time he stands on the first floor down there.
+	constexpr float DESCENT = 50.0f;
+	const float span = deep_bottom_ - static_cast<float>(default_limit_bottom_);
+	constexpr float DIP_EDGE = 60.0f;
+	const Vector2 at = p_target.get_global_position();
+	const float into_dip = static_cast<float>(std::min(at.x - dip_zone_.x, dip_zone_.y - at.x)) / DIP_EDGE;
+	const float goal = std::max(span * std::clamp((static_cast<float>(at.y) - deep_from_y_) / DESCENT, 0.0f, 1.0f), dip_ * smooth_dip(into_dip));
+	if (depth_ == goal) {
+		return;
+	}
+	// The first frame of a world that begins down there starts there.
+	depth_ = depth_started_ ? depth_ + (goal - depth_) * (1.0f - std::exp(-lock_speed_ * p_delta)) : goal;
+	if (std::abs(goal - depth_) < 0.5f) {
+		depth_ = goal;
+	}
+	set_depth_limits();
+}
+
+void CameraRig::set_depth_limits() {
+	const int deeper = static_cast<int>(std::round(depth_));
+	set_limit(SIDE_TOP, default_limit_top_ + deeper);
+	set_limit(SIDE_BOTTOM, default_limit_bottom_ + deeper);
 }
 
 // Whole pixels, as everything else on screen is. The shake is its square, so a small amount stays small.

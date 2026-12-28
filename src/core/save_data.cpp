@@ -12,6 +12,7 @@ constexpr int SAVE_VERSION = 1;
 constexpr std::string_view VERSION_FIELD = "dagon_save";
 constexpr std::string_view BEAT_FIELD = "beat";
 constexpr std::string_view CHECKPOINT_FIELD = "checkpoint";
+constexpr std::string_view WAYPOINT_FIELD = "waypoint";
 
 ParsedSave rejected(SaveStatus p_status) {
 	ParsedSave parsed;
@@ -56,6 +57,7 @@ ParsedSave parse_save(std::string_view p_text) {
 	// Unlike settings, nothing here has a safe default: any damage makes the whole save unusable.
 	std::optional<std::string_view> beat_text;
 	std::optional<std::string_view> checkpoint_text;
+	std::optional<std::string_view> waypoint_text;
 	while (!p_text.empty()) {
 		const std::string_view line = next_line(p_text);
 		if (line.empty()) {
@@ -71,6 +73,8 @@ ParsedSave parse_save(std::string_view p_text) {
 			beat_text = value;
 		} else if (field == CHECKPOINT_FIELD && !checkpoint_text.has_value()) {
 			checkpoint_text = value;
+		} else if (field == WAYPOINT_FIELD && !waypoint_text.has_value()) {
+			waypoint_text = value;
 		} else {
 			return rejected(SaveStatus::Corrupt);
 		}
@@ -83,8 +87,13 @@ ParsedSave parse_save(std::string_view p_text) {
 	if (!beat.has_value() || !is_savable(*beat) || *checkpoint_text != checkpoint_id(*beat)) {
 		return rejected(SaveStatus::Corrupt);
 	}
+	const std::optional<Waypoint> waypoint = waypoint_from_name(waypoint_text.value_or(waypoint_name(Waypoint::None)));
+	if (!waypoint.has_value() || !belongs_to(*waypoint, *beat)) {
+		return rejected(SaveStatus::Corrupt);
+	}
 	ParsedSave parsed;
 	parsed.save.beat = *beat;
+	parsed.save.waypoint = *waypoint;
 	return parsed;
 }
 
@@ -93,10 +102,23 @@ std::string serialize_save(const SaveData &p_save) {
 	text.append(VERSION_FIELD).append("=").append(std::to_string(SAVE_VERSION)).append("\n");
 	text.append(BEAT_FIELD).append("=").append(beat_name(p_save.beat)).append("\n");
 	text.append(CHECKPOINT_FIELD).append("=").append(checkpoint_id(p_save.beat)).append("\n");
+	if (p_save.waypoint != Waypoint::None) {
+		text.append(WAYPOINT_FIELD).append("=").append(waypoint_name(p_save.waypoint)).append("\n");
+	}
 	return text;
 }
 
-std::string continue_note(Beat p_beat) {
+std::string continue_note(Beat p_beat, Waypoint p_waypoint) {
+	switch (p_waypoint) {
+		case Waypoint::Hall:
+			return "Continue from the hall under the ribs.";
+		case Waypoint::Gallery:
+			return "Continue from the inner gallery.";
+		case Waypoint::Mural:
+			return "Continue from the restored mural.";
+		case Waypoint::None:
+			break;
+	}
 	switch (p_beat) {
 		case Beat::Shore:
 			return "Continue from the shore.";

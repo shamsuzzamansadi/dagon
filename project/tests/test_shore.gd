@@ -23,6 +23,18 @@ func _limit_right() -> int:
 	return 4544
 
 
+## With the spar across its gully, which is the Shore's to be crossed. test_journey.gd has it uncrossed.
+func _setup(h) -> CharacterBody2D:
+	var player: CharacterBody2D = await super(h)
+	h.fixture.get_node("Salvage").restore_done()
+	return player
+
+
+## Down the spar, from where it leaves the rise.
+func _slope() -> Array:
+	return [Vector2(404, -10), 478.0]
+
+
 func _sprite(player: Node) -> AnimatedSprite2D:
 	return player.get_node("Visual/Sailor")
 
@@ -65,13 +77,17 @@ func test_shore_keeps_movement_tuning_and_body(h) -> void:
 
 ## M1's level is still here, point for point, up to the end of its steps. The acts carry on from there.
 func test_shore_keeps_the_greybox_level_up_to_where_the_acts_carry_on(h) -> void:
-	const COMMON_POINTS := 21
 	var shore: Node = (load(SHORE) as PackedScene).instantiate()
 	var level: Node = (load(LEVEL) as PackedScene).instantiate()
 	var shore_polygon: PackedVector2Array = shore.get_node("Terrain/Ground").polygon
 	var level_polygon: PackedVector2Array = level.get_node("Terrain/Ground").polygon
-	h.check(level_polygon[COMMON_POINTS - 1] == Vector2(980, 0), "the common part ends at %s" % level_polygon[COMMON_POINTS - 1])
-	h.check(shore_polygon.slice(0, COMMON_POINTS) == level_polygon.slice(0, COMMON_POINTS), "collision differs from the greybox before x = 980")
+	# The Shore's gully is cut out of the slope's middle. On both sides of it, the greybox is still there.
+	for part in [[0.0, 319.0], [600.0, 980.0]]:
+		var kept := func(point: Vector2) -> bool: return point.x >= part[0] and point.x <= part[1] and point.y < 60.0
+		var shore_points := Array(shore_polygon).filter(kept)
+		var level_points := Array(level_polygon).filter(kept)
+		h.check(level_points.size() >= 7, "only %d points to compare from x=%.0f" % [level_points.size(), part[0]])
+		h.check(shore_points == level_points, "collision differs from the greybox from x=%.0f: %s, not %s" % [part[0], shore_points, level_points])
 	h.check(shore.get_node("Player").position == level.get_node("Player").position, "spawn point differs from the greybox")
 	for limit in ["limit_left", "limit_top", "limit_bottom"]:
 		h.check(shore.get_node("CameraRig").get(limit) == level.get_node("CameraRig").get(limit), "%s differs from the greybox" % limit)
@@ -106,7 +122,9 @@ func test_the_art_runs_unbroken_to_the_end_of_the_route(h) -> void:
 	h.check_near(plain.position.y, far.position.y, 0.0, "top of the far plain")
 	var parallax: Parallax2D = h.fixture.get_node("AbyssView/Far")
 	h.check(plain.position.x + plain.texture.get_width() >= camera.limit_right * parallax.scroll_scale.x + 480.0, "the far plain ends before the route does, even with the camera pulled back")
-	for path in ["Terrain/GreyboxGround", "Terrain/GroundBlend", "GreyboxBackdrop", "CanyonRim", "FarRidges/Silhouette"]:
+	for path in ["Terrain/GreyboxGround", "Terrain/GroundBlend"]:
+		h.check(h.fixture.get_node_or_null(path) == null, "the greybox %s is still in the level" % path)
+	for path in ["GreyboxBackdrop", "CanyonRim", "FarRidges/Silhouette"]:
 		h.check(not h.fixture.get_node(path).visible, "the greybox %s still shows" % path)
 
 

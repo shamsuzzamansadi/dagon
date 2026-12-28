@@ -17,7 +17,40 @@ constexpr std::array<std::pair<std::string_view, Beat>, 7> BEAT_NAMES = { {
 		{ "ended", Beat::Ended },
 } };
 
+constexpr std::array<std::pair<std::string_view, Waypoint>, 4> WAYPOINT_NAMES = { {
+		{ "none", Waypoint::None },
+		{ "hall", Waypoint::Hall },
+		{ "gallery", Waypoint::Gallery },
+		{ "mural", Waypoint::Mural },
+} };
+
 } // namespace
+
+bool belongs_to(Waypoint p_waypoint, Beat p_beat) {
+	switch (p_waypoint) {
+		case Waypoint::Hall:
+		case Waypoint::Gallery:
+			return p_beat == Beat::Abyss;
+		case Waypoint::Mural:
+			return p_beat == Beat::Monolith;
+		case Waypoint::None:
+			break;
+	}
+	return true;
+}
+
+const char *waypoint_name(Waypoint p_waypoint) {
+	return WAYPOINT_NAMES[static_cast<std::size_t>(p_waypoint)].first.data();
+}
+
+std::optional<Waypoint> waypoint_from_name(std::string_view p_name) {
+	for (const auto &entry : WAYPOINT_NAMES) {
+		if (entry.first == p_name) {
+			return entry.second;
+		}
+	}
+	return std::nullopt;
+}
 
 std::optional<Event> event_for_trigger(std::string_view p_trigger_id) {
 	if (p_trigger_id == "enter_abyss") {

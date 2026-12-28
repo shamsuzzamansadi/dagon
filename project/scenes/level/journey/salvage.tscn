@@ -1,0 +1,214 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/journey/wreck.png" id="t_wreck"]
+[ext_resource type="Texture2D" path="res://assets/journey/timber.png" id="t_timber"]
+[ext_resource type="Texture2D" path="res://assets/journey/anchor.png" id="t_anchor"]
+[ext_resource type="Texture2D" path="res://assets/shore/boat.png" id="boat"]
+[ext_resource type="Texture2D" path="res://assets/journey/peg.png" id="t_peg"]
+[ext_resource type="Texture2D" path="res://assets/journey/spar.png" id="t_spar"]
+[ext_resource type="Texture2D" path="res://assets/journey/net.png" id="t_net"]
+[ext_resource type="Texture2D" path="res://assets/journey/brass.png" id="t_brass"]
+[ext_resource type="Texture2D" path="res://assets/journey/pattern.png" id="t_pattern"]
+[ext_resource type="Texture2D" path="res://assets/journey/cave_eye.png" id="t_cave_eye"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/gate_open.ogg" id="a_creak"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/slab_fall.ogg" id="a_fall"]
+[ext_resource type="AudioStream" path="res://assets/audio/effects/stone_accept.ogg" id="a_accept"]
+
+[sub_resource type="RectangleShape2D" id="box_16x12"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="box_24x8"]
+size = Vector2(24, 8)
+
+[node name="Salvage" type="SalvageSite"]
+
+[node name="Wreck" type="Sprite2D" parent="."]
+position = Vector2(334, -34)
+texture = ExtResource("t_wreck")
+centered = false
+
+[node name="Timber" type="Sprite2D" parent="."]
+position = Vector2(254, -58)
+texture = ExtResource("t_timber")
+centered = false
+
+[node name="Anchor" type="Sprite2D" parent="."]
+position = Vector2(304, -15)
+texture = ExtResource("t_anchor")
+centered = false
+
+[node name="Hull" type="Node2D" parent="."]
+
+[node name="Boat" type="Sprite2D" parent="Hull"]
+position = Vector2(40, -43)
+texture = ExtResource("boat")
+centered = false
+
+[node name="Peg" type="Node2D" parent="."]
+
+[node name="Drawn" type="Sprite2D" parent="Peg"]
+position = Vector2(176, -13)
+texture = ExtResource("t_peg")
+centered = false
+
+[node name="Stay" type="Line2D" parent="Peg"]
+points = PackedVector2Array(147, -30, 180, -9)
+width = 1.0
+default_color = Color(0.584, 0.502, 0.412, 1)
+
+[node name="Line" type="Line2D" parent="."]
+points = PackedVector2Array(147, -30, 262, -52, 385, -106)
+width = 1.0
+default_color = Color(0.584, 0.502, 0.412, 1)
+
+[node name="Spar" type="Node2D" parent="."]
+position = Vector2(389, -11)
+
+[node name="Drawn" type="Sprite2D" parent="Spar"]
+position = Vector2(-13, -103)
+texture = ExtResource("t_spar")
+centered = false
+
+[node name="WreckTop" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="WreckTop"]
+polygon = PackedVector2Array(336, -34, 374, -34, 374, -30, 336, -30)
+one_way_collision = true
+
+[node name="Bridge" type="StaticBody2D" parent="."]
+position = Vector2(0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Bridge"]
+polygon = PackedVector2Array(398, -10, 482, 0, 482, 6, 398, -4)
+
+[node name="Chock" type="Interactable" parent="."]
+position = Vector2(184, -12)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"chock"
+prompt = "Knock out the peg"
+
+[node name="Shape" type="CollisionShape2D" parent="Chock"]
+shape = SubResource("box_16x12")
+
+[node name="LeadHigh" type="Interactable" parent="."]
+position = Vector2(262, -14)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"lead_high"
+prompt = "Lead the line over the timber"
+
+[node name="Shape" type="CollisionShape2D" parent="LeadHigh"]
+shape = SubResource("box_16x12")
+
+[node name="LeadLow" type="Interactable" parent="."]
+position = Vector2(322, -12)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"lead_low"
+prompt = "Lead the line under the anchor"
+
+[node name="Shape" type="CollisionShape2D" parent="LeadLow"]
+shape = SubResource("box_16x12")
+
+[node name="TieFoot" type="Interactable" parent="."]
+position = Vector2(386, -20)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"tie_foot"
+prompt = "Make the line fast at the foot"
+
+[node name="Shape" type="CollisionShape2D" parent="TieFoot"]
+shape = SubResource("box_16x12")
+
+[node name="TieHead" type="Interactable" parent="."]
+position = Vector2(358, -64)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"tie_head"
+prompt = "Haul the line up to the head"
+
+[node name="Shape" type="CollisionShape2D" parent="TieHead"]
+shape = SubResource("box_24x8")
+
+[node name="Net" type="StaticBody2D" parent="."]
+position = Vector2(612, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Net"]
+polygon = PackedVector2Array(-3, -90, 5, -90, 5, 0, -3, 0)
+
+[node name="Drawn" type="Node2D" parent="Net"]
+position = Vector2(0, 0)
+
+[node name="Art" type="Sprite2D" parent="Net/Drawn"]
+position = Vector2(-10, -60)
+texture = ExtResource("t_net")
+centered = false
+
+[node name="Brass" type="Interactable" parent="."]
+position = Vector2(603, -6)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"brass"
+prompt = "Pull the brass loose"
+line_id = &"shore.talisman"
+
+[node name="Shape" type="CollisionShape2D" parent="Brass"]
+shape = SubResource("box_16x12")
+
+[node name="Drawn" type="Sprite2D" parent="Brass"]
+position = Vector2(-4, -4)
+texture = ExtResource("t_brass")
+centered = false
+light_mask = 2
+
+[node name="Pattern" type="Node2D" parent="."]
+visible = false
+modulate = Color(1, 1, 1, 0.5)
+
+[node name="Art" type="Sprite2D" parent="Pattern"]
+position = Vector2(-14, -14)
+texture = ExtResource("t_pattern")
+centered = false
+light_mask = 2
+
+[node name="CaveEye" type="Node2D" parent="."]
+visible = false
+position = Vector2(830, -34)
+
+[node name="Art" type="Sprite2D" parent="CaveEye"]
+position = Vector2(-14, -14)
+texture = ExtResource("t_cave_eye")
+centered = false
+light_mask = 2
+
+[node name="Creak" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(330, -20)
+stream = ExtResource("a_creak")
+bus = &"Effects"
+volume_db = -14.0
+pitch_scale = 1.7
+
+[node name="Fall" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(420, -10)
+stream = ExtResource("a_fall")
+bus = &"Effects"
+
+[node name="EyeSound" type="AudioStreamPlayer2D" parent="."]
+position = Vector2(830, -30)
+stream = ExtResource("a_accept")
+bus = &"Effects"
+volume_db = -6.0

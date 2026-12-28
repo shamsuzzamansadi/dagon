@@ -346,7 +346,7 @@ void MenuController::finish_prologue(bool p_skipped) {
 	// on him getting up beside the boat. How to Play was shown before the prologue. The export check counts frames,
 	// not seconds, and has nobody to watch him get up, so for it he is already standing.
 	const bool unattended = !OS::get_singleton()->get_environment(AUTOSTART_VARIABLE).is_empty();
-	start_session(core::Beat::Shore, false, !unattended, true);
+	start_session(core::SaveData{}, false, !unattended, true);
 }
 
 // Each line of the epilogue takes the card when the one before has been said or could be read, whether it has a
@@ -719,7 +719,7 @@ void MenuController::refresh_save_status() {
 		button->set_focus_mode(can_continue_ ? Control::FOCUS_ALL : Control::FOCUS_NONE);
 	}
 	if (Label *label = save_status_label_.get()) {
-		const std::string note = can_continue_ ? core::continue_note(loaded.save.beat) : core::unusable_save_note(loaded.status);
+		const std::string note = can_continue_ ? core::continue_note(loaded.save.beat, loaded.save.waypoint) : core::unusable_save_note(loaded.status);
 		label->set_text(String(note.c_str()));
 	}
 }
@@ -747,7 +747,7 @@ void MenuController::write_new_game() {
 		show_intro();
 		return;
 	}
-	start_session(fresh.beat, true);
+	start_session(fresh, true);
 }
 
 void MenuController::begin_prologue() {
@@ -764,15 +764,16 @@ void MenuController::continue_game() {
 	if (!can_continue_) {
 		return;
 	}
-	start_session(loaded_save_.beat, false);
+	start_session(loaded_save_, false);
 }
 
-void MenuController::start_session(core::Beat p_beat, bool p_show_intro, bool p_waking, bool p_seamless) {
+void MenuController::start_session(const core::SaveData &p_save, bool p_show_intro, bool p_waking, bool p_seamless) {
 	ERR_FAIL_COND_MSG(game_scene_.is_null(), "MenuController: game_scene is not set; the game cannot start.");
 	reset_global_state();
 	GameSession *session = Object::cast_to<GameSession>(game_scene_->instantiate());
 	ERR_FAIL_NULL_MSG(session, "MenuController: game_scene's root is not a GameSession.");
-	session->set_start(static_cast<int>(p_beat), true, p_show_intro);
+	session->set_start(static_cast<int>(p_save.beat), true, p_show_intro);
+	session->set_start_waypoint(static_cast<int>(p_save.waypoint));
 	session->set_waking(p_waking);
 	session->set_active_device(active_device_);
 	// The prologue's last picture is the Shore, with the Shore's sea and wind, and the game carries on from it. The

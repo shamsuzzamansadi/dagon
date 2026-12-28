@@ -20,6 +20,7 @@
 
 | **The prologue's moving parts and its sea, oars and calm** (`project/assets/prologue/prologue_*_*.png`, `project/assets/audio/effects/oars.ogg`, `project/assets/audio/ambience/lapping.ogg`), and **the carving at the crossing** (`project/assets/reveal/crossing_carving.png`) | This project; `tools/art/gen_prologue.py`, `gen_reveal.py` and `tools/audio/make_sounds.py`. No third-party assets, recordings or generators | AI-assisted (Claude), under the owner's direction | CC BY 4.0 |
 | **The listening package** (`docs/evidence/m3/listening/`): not in the build | Cut and measured from the game's own sounds, the voice audition, and a recording of the game by Godot's Movie Maker, by `tools/audio/listening.py` | AI-assisted (Claude), under the owner's direction | As the sources |
+| **The expanded route's pictures** (`project/assets/journey/`, `project/assets/abyss/abyss_seal.png`; temporary, post-jam) | This project; `tools/art/gen_journey.py`, `gen_abyss.py` | AI-assisted (Claude), under the owner's direction | CC BY 4.0 |
 
 Add a row here for every asset added. Nothing here was bought or commissioned.
 

@@ -33,14 +33,15 @@ const VOICED := {
 	"flee.back": "Don't look back",
 	"flee.sea": "The sea is coming back",
 }
+const STAGE_LINES := ["shore.spar_back", "shore.spar_hoisted", "shore.spar_across", "abyss.beam_falls", "abyss.crossing", "abyss.sill_gives", "abyss.sill_opens", "abyss.counterweight", "abyss.shadow_misplaced", "abyss.shadow_obstructed", "abyss.shadow_walks_on", "abyss.place_taken", "abyss.relief_after", "mural.breaks_at_the_water", "mural.breaks_at_the_figures", "mural.breaks_at_the_eye"]
 const PROLOGUE := "res://scenes/ui/prologue.tscn"
 const VOICED_LINE := &"shore.talisman"
 ## Two lines that are captions only. What he examines in the Abyss stays text in M4.
 const TEXT_LINE := &"abyss.fossil_a"
 const OTHER_TEXT_LINE := &"abyss.footprint"
 const STORY_LINE := &"abyss.ritual"
-const TALISMAN_X := 349.0
-const FISH_X := 189.0
+const BOAT_X := 146.0
+const FISH_X := 280.0
 const ABYSS := 1
 const MONOLITH := 2
 const AWAKENED := 3
@@ -107,8 +108,10 @@ func test_every_line_in_the_script_is_used_and_every_id_used_is_in_the_script(h)
 			ids[String(interactable.line_id)] = true
 	ids["mural.after"] = true
 	ids["monolith.first"] = true
-	h.check(ids.has(String(world.get_node("GameDirector").crossing_line)), "the crossing's line is not in the script")
-	ids[String(world.get_node("GameDirector").crossing_line)] = true
+	# What the places themselves say as they answer him. test_journey.gd hears each of them said.
+	for id: String in STAGE_LINES:
+		h.check(ids.has(id), "a place answers with %s, which is not in the script" % id)
+		ids[id] = true
 	for player_name in ["Cinematics", "Background", "Atmosphere"]:
 		var player: AnimationPlayer = world.get_node(player_name)
 		for clip in player.get_animation_list():
@@ -133,7 +136,7 @@ func test_every_line_in_the_script_is_used_and_every_id_used_is_in_the_script(h)
 
 func test_a_prop_shows_the_scripts_words_exactly(h) -> void:
 	var world := await _world(h)
-	for pair in [["Props/Talisman", "shore.talisman"], ["Props/TabletWave", "abyss.tablet_wave"], ["Monolith/Mural", "mural.before"]]:
+	for pair in [["Props/Lifeboat", "shore.boat"], ["Salvage/Brass", "shore.talisman"], ["Props/TabletWave", "abyss.tablet_wave"], ["Monolith/Mural", "mural.before"]]:
 		h.check(world.get_node(pair[0]).caption == _script_text(pair[1]), "%s reads '%s'" % [pair[0], world.get_node(pair[0]).caption])
 
 
@@ -260,36 +263,36 @@ func test_feedback_the_player_just_caused_replaces_what_is_being_said(h) -> void
 
 func test_examining_again_skips_the_line_and_does_nothing_else(h) -> void:
 	var world := await _world(h)
-	var talisman: Node = world.get_node("Props/Talisman")
+	var boat: Node = world.get_node("Props/Lifeboat")
 	var examined := [0]
-	talisman.interacted.connect(func(_id: StringName) -> void: examined[0] += 1)
+	boat.interacted.connect(func(_id: StringName) -> void: examined[0] += 1)
 	var jumps := [0]
 	_player(h).jumped.connect(func() -> void: jumps[0] += 1)
-	await h.stand_at(_player(h), Vector2(TALISMAN_X, -2))
+	await h.stand_at(_player(h), Vector2(BOAT_X, -2))
 	await h.tap_key(KEY_E)
 	h.check(examined[0] == 1, "the first press examined %d times" % examined[0])
 	h.check(_voice(h).playing, "no audio")
-	await h.wait_until(talisman.is_available, 40, "the cooldown")
+	await h.wait_until(boat.is_available, 40, "the cooldown")
 	await h.tap_key(KEY_E)
 	h.check(not _hud(h).is_speaking(), "the second press did not skip")
 	h.check(not _voice(h).playing and not _caption(h).visible, "the audio or caption outlived the skip")
 	h.check(examined[0] == 1, "skipping examined again: %d" % examined[0])
 	h.check(jumps[0] == 0, "skipping jumped")
 	# And a press with nothing to skip examines as usual.
-	await h.wait_until(talisman.is_available, 40, "the cooldown")
+	await h.wait_until(boat.is_available, 40, "the cooldown")
 	await h.tap_key(KEY_E)
 	h.check(examined[0] == 2, "the third press examined %d times in all" % examined[0])
 
 
 func test_a_press_at_something_else_examines_it_at_once_and_replaces_the_line(h) -> void:
 	var world := await _world(h)
-	await h.stand_at(_player(h), Vector2(TALISMAN_X, -2))
+	await h.stand_at(_player(h), Vector2(BOAT_X, -2))
 	await h.tap_key(KEY_E)
 	h.check(_voice(h).playing, "no audio")
-	var talisman: AudioStream = _voice(h).stream
+	var boat: AudioStream = _voice(h).stream
 	await h.stand_at(_player(h), Vector2(FISH_X, -2))
 	await h.tap_key(KEY_E)
-	h.check(_voice(h).stream != talisman, "the old audio went on")
+	h.check(_voice(h).stream != boat, "the old audio went on")
 	h.check(_voice(h).playing and _voice(h).stream == load("res://assets/narration/shore.fish.ogg"), "the fish's line is not the one being spoken")
 	h.check(_caption(h).text == world.get_node("Props/FishNearRock").caption, "the caption reads '%s'" % _caption(h).text)
 
@@ -311,6 +314,7 @@ func test_during_a_story_moment_a_press_only_skips_and_never_examines(h) -> void
 ## A stone is a move in the game, not something optional: speech must never swallow it. Found by the exported route.
 func test_a_stone_press_during_a_story_line_still_presses_the_stone(h) -> void:
 	await _world(h, MONOLITH)
+	h.fixture.get_node("Monolith/Panels").restore_whole()
 	var puzzle: Node = h.fixture.get_node("Monolith/Puzzle")
 	await h.stand_at(_player(h), Vector2(4170, -2))
 	_hud(h).say(STORY_LINE)
@@ -342,7 +346,7 @@ func test_during_a_cinematic_a_press_skips_the_line_and_cannot_reach_a_stone(h) 
 ## Walking in to the Monolith, the sailor reaches the mural while its first line is still being said. A press there
 ## only cuts the line short, so the prompt must say so, and say Examine again only once a press would examine.
 
-const MURAL_X := 3898.0
+const MURAL_X := 3830.0
 
 
 func _prompt(h) -> Label:
@@ -473,7 +477,7 @@ func test_restarting_a_checkpoint_clears_the_voice_and_caption_and_replays_nothi
 	var session: Node = await h.load_fixture(GAME)
 	var world: Node = session.get_world()
 	var player: CharacterBody2D = world.get_node("Player")
-	await h.stand_at(player, Vector2(TALISMAN_X, -2))
+	await h.stand_at(player, Vector2(BOAT_X, -2))
 	await h.tap_key(KEY_E)
 	var old_voice: AudioStreamPlayer = world.get_node("Hud/Voice")
 	h.check(old_voice.playing, "no audio")
@@ -504,7 +508,7 @@ func test_quitting_to_the_main_menu_stops_the_voice(h) -> void:
 	var session: Node = h.fixture
 	var world: Node = session.get_world()
 	await h.landed_on_floor(world.get_node("Player"))
-	await h.stand_at(world.get_node("Player"), Vector2(TALISMAN_X, -2))
+	await h.stand_at(world.get_node("Player"), Vector2(BOAT_X, -2))
 	await h.tap_key(KEY_E)
 	var voice: AudioStreamPlayer = world.get_node("Hud/Voice")
 	h.check(voice.playing, "no audio")

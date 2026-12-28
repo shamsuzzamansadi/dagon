@@ -120,3 +120,24 @@ TEST_CASE("the menu explains each state of the slot") {
 	CHECK(unusable_save_note(SaveStatus::Corrupt).find("damaged") != std::string::npos);
 	CHECK(unusable_save_note(SaveStatus::Incompatible).find("another version") != std::string::npos);
 }
+
+TEST_CASE("a waypoint is saved with its beat, and a save made before there were any reads as none") {
+	using namespace dagon::core;
+	for (const auto &[beat, waypoint] : { std::pair{ Beat::Abyss, Waypoint::Hall }, std::pair{ Beat::Abyss, Waypoint::Gallery }, std::pair{ Beat::Monolith, Waypoint::Mural } }) {
+		SaveData save;
+		save.beat = beat;
+		save.waypoint = waypoint;
+		const ParsedSave parsed = parse_save(serialize_save(save));
+		CHECK(parsed.status == SaveStatus::Ok);
+		CHECK(parsed.save.beat == beat);
+		CHECK(parsed.save.waypoint == waypoint);
+	}
+	for (const char *old : { "dagon_save=1\nbeat=shore\ncheckpoint=Shore\n", "dagon_save=1\nbeat=abyss\ncheckpoint=PastTheTrench\n", "dagon_save=1\nbeat=monolith\ncheckpoint=Monolith\n", "dagon_save=1\nbeat=awakened\ncheckpoint=Awakened\n" }) {
+		const ParsedSave parsed = parse_save(old);
+		CHECK(parsed.status == SaveStatus::Ok);
+		CHECK(parsed.save.waypoint == Waypoint::None);
+		CHECK(serialize_save(parsed.save) == old);
+	}
+	CHECK(parse_save("dagon_save=1\nbeat=shore\ncheckpoint=Shore\nwaypoint=hall\n").status == SaveStatus::Corrupt);
+	CHECK(parse_save("dagon_save=1\nbeat=abyss\ncheckpoint=PastTheTrench\nwaypoint=nowhere\n").status == SaveStatus::Corrupt);
+}

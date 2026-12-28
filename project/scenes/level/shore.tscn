@@ -7,19 +7,16 @@
 [ext_resource type="Texture2D" path="res://assets/shore/flats.png" id="5_flats"]
 [ext_resource type="Texture2D" path="res://assets/shore/bank.png" id="6_bank"]
 [ext_resource type="Texture2D" path="res://assets/shore/terrain.png" id="7_terrain"]
-[ext_resource type="Texture2D" path="res://assets/shore/boat.png" id="8_boat"]
 [ext_resource type="Texture2D" path="res://assets/shore/fish.png" id="9_fish"]
 [ext_resource type="PackedScene" path="res://scenes/player/sailor_player.tscn" id="10_player"]
 [ext_resource type="Texture2D" path="res://assets/shore/foreground.png" id="11_foreground"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="12_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ending.tscn" id="13_ending"]
-[ext_resource type="Texture2D" path="res://assets/shore/talisman.png" id="14_talisman"]
 [ext_resource type="Texture2D" path="res://assets/reveal/monolith.png" id="r_monolith"]
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_body.png" id="r_dagon_body"]
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_head.png" id="r_dagon_head"]
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_crest.png" id="r_dagon_crest"]
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_arm.png" id="r_dagon_arm"]
-[ext_resource type="Texture2D" path="res://assets/shore/ribs.png" id="r_ribs"]
 [ext_resource type="Texture2D" path="res://assets/reveal/crossing_carving.png" id="r_crossing_carving"]
 [ext_resource type="Texture2D" path="res://assets/shore/light.png" id="r_light"]
 [ext_resource type="AudioStream" path="res://assets/audio/effects/water_cascade.ogg" id="a_cascade"]
@@ -33,8 +30,6 @@
 [ext_resource type="Texture2D" path="res://assets/abyss/abyss_ground_3.png" id="r_abyss_ground_3"]
 [ext_resource type="Texture2D" path="res://assets/abyss/abyss_far_plain.png" id="r_abyss_far_plain"]
 [ext_resource type="Texture2D" path="res://assets/abyss/abyss_escarpment.png" id="r_abyss_escarpment"]
-[ext_resource type="Texture2D" path="res://assets/abyss/abyss_slab.png" id="r_abyss_slab"]
-[ext_resource type="Texture2D" path="res://assets/abyss/abyss_stone.png" id="r_abyss_stone"]
 [ext_resource type="Texture2D" path="res://assets/abyss/abyss_canyon.png" id="r_abyss_canyon"]
 [ext_resource type="Texture2D" path="res://assets/abyss/abyss_statues.png" id="r_abyss_statues"]
 [ext_resource type="Texture2D" path="res://assets/abyss/abyss_gate.png" id="r_abyss_gate"]
@@ -110,6 +105,13 @@
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_arm_reach.png" id="r_dagon_arm_reach"]
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_shoulder.png" id="r_dagon_shoulder"]
 [ext_resource type="Texture2D" path="res://assets/reveal/dagon_shoulder_lit.png" id="r_dagon_shoulder_lit"]
+[ext_resource type="PackedScene" path="res://scenes/level/journey/salvage.tscn" id="j_salvage"]
+[ext_resource type="PackedScene" path="res://scenes/level/journey/balance.tscn" id="j_balance"]
+[ext_resource type="PackedScene" path="res://scenes/level/journey/temple.tscn" id="j_temple"]
+[ext_resource type="PackedScene" path="res://scenes/level/journey/rite.tscn" id="j_rite"]
+[ext_resource type="PackedScene" path="res://scenes/level/journey/panels.tscn" id="j_panels"]
+[ext_resource type="Texture2D" path="res://assets/journey/underground.png" id="j_underground"]
+[ext_resource type="Texture2D" path="res://assets/journey/parapet.png" id="j_parapet"]
 
 [sub_resource type="RectangleShape2D" id="lifeboat_shape"]
 size = Vector2(112, 28)
@@ -122,9 +124,6 @@ size = Vector2(10, 80)
 
 [sub_resource type="RectangleShape2D" id="kill_plane_shape"]
 size = Vector2(5400, 100)
-
-[sub_resource type="RectangleShape2D" id="relief_shape"]
-size = Vector2(70, 12)
 
 [sub_resource type="RectangleShape2D" id="sight_shape"]
 size = Vector2(10, 30)
@@ -143,12 +142,6 @@ size = Vector2(56, 6)
 
 [sub_resource type="RectangleShape2D" id="shelf_shape"]
 size = Vector2(64, 6)
-
-[sub_resource type="CircleShape2D" id="stone_shape"]
-radius = 8.0
-
-[sub_resource type="RectangleShape2D" id="push_shape"]
-size = Vector2(20, 10)
 
 [sub_resource type="RectangleShape2D" id="prop_shape"]
 size = Vector2(44, 28)
@@ -1932,11 +1925,6 @@ visible = false
 color = Color(0.14, 0.165, 0.2, 1)
 polygon = PackedVector2Array(640, -220, 1040, -220, 1040, -150, 1010, -120, 965, -96, 920, -106, 870, -88, 810, -102, 750, -92, 700, -112, 660, -104, 640, -128)
 
-[node name="Alcove" type="Polygon2D" parent="ActArt"]
-visible = false
-color = Color(0.05, 0.065, 0.09, 1)
-polygon = PackedVector2Array(2826, 0, 2826, -28, 2990, -28, 2990, 0)
-
 [node name="PrintDown0" type="Polygon2D" parent="ActArt"]
 visible = false
 color = Color(0.3, 0.36, 0.38, 1)
@@ -2176,22 +2164,21 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Ground" type="CollisionPolygon2D" parent="Terrain"]
-polygon = PackedVector2Array(0, -300, 24, -300, 24, 0, 200, 0, 200, -14, 240, -14, 240, 0, 360, 0, 420, -10, 480, -10, 540, 0, 640, 0, 640, 14, 710, 14, 710, 0, 900, 0, 900, -12, 930, -12, 930, -22, 980, -22, 980, 0, 1420, 0, 1480, -10, 1540, -10, 1600, 0, 2150, 0, 2150, 16, 2160, 16, 2160, 32, 2170, 32, 2170, 48, 2290, 48, 2290, 0, 2780, 0, 2780, -14, 2812, -14, 2812, 0, 3004, 0, 3004, -14, 3036, -14, 3036, 0, 3584, 0, 3584, -14, 3612, -14, 3612, 0, 4520, 0, 4520, -300, 4544, -300, 4544, 60, 0, 60)
+polygon = PackedVector2Array(0, -300, 24, -300, 24, 0, 200, 0, 200, -14, 240, -14, 240, 0, 320, 0, 360, -10, 400, -10, 400, 13, 412, 13, 412, 34, 480, 34, 480, 0, 640, 0, 640, 14, 710, 14, 710, 0, 900, 0, 900, -12, 930, -12, 930, -22, 980, -22, 980, 0, 1420, 0, 1480, -10, 1540, -10, 1600, 0, 2126, 0, 2126, 16, 2084, 16, 2058, 42, 1990, 64, 1576, 64, 1576, 330, 0, 330)
+
+[node name="GroundEast" type="CollisionPolygon2D" parent="Terrain"]
+polygon = PackedVector2Array(1576, 240, 2380, 240, 2640, 0, 3004, 0, 3004, -14, 3036, -14, 3036, 0, 3584, 0, 3584, -14, 3612, -14, 3612, 0, 4520, 0, 4520, -300, 4544, -300, 4544, 330, 1576, 330)
+
+[node name="GroundRoof" type="CollisionPolygon2D" parent="Terrain"]
+polygon = PackedVector2Array(2330, -50, 2384, -50, 2384, -25, 2404, -25, 2404, 0, 2590, 0, 2590, 6, 2572, 6, 2420, 142, 2420, 150, 2330, 150)
+
+[node name="GroundMiddle" type="CollisionPolygon2D" parent="Terrain"]
+polygon = PackedVector2Array(2126, 48, 2281, 48, 2281, 0, 2294, 0, 2294, 150, 2202, 150, 2202, 176, 2186, 176, 2186, 144, 1640, 144, 1640, 130, 2018, 130, 2018, 109, 2042, 109, 2042, 88, 2066, 88, 2066, 68, 2090, 68, 2090, 48)
 
 [node name="Art" type="Sprite2D" parent="Terrain"]
 position = Vector2(0, -220)
 texture = ExtResource("7_terrain")
 centered = false
-
-[node name="GreyboxGround" type="Polygon2D" parent="Terrain"]
-visible = false
-color = Color(0.2, 0.24, 0.28, 1)
-polygon = PackedVector2Array(1440, -3.33, 1480, -10, 1540, -10, 1600, 0, 2150, 0, 2150, 16, 2160, 16, 2160, 32, 2170, 32, 2170, 48, 2290, 48, 2290, 0, 2780, 0, 2780, -14, 2812, -14, 2812, 0, 3004, 0, 3004, -14, 3036, -14, 3036, 0, 3584, 0, 3584, -14, 3612, -14, 3612, 0, 4544, 0, 4544, 60, 1440, 60)
-
-[node name="GroundBlend" type="Polygon2D" parent="Terrain"]
-visible = false
-polygon = PackedVector2Array(1440, -3.33, 1480, -10, 1540, -10, 1600, 0, 1640, 0, 1640, 60, 1440, 60)
-vertex_colors = PackedColorArray(0.36, 0.32, 0.33, 1.00, 0.36, 0.32, 0.33, 0.80, 0.36, 0.32, 0.33, 0.50, 0.36, 0.32, 0.33, 0.20, 0.36, 0.32, 0.33, 0.00, 0.15, 0.15, 0.2, 0, 0.15, 0.15, 0.2, 1)
 
 [node name="AbyssGround" type="Node2D" parent="."]
 
@@ -2214,6 +2201,34 @@ centered = false
 position = Vector2(3768, -220)
 texture = ExtResource("r_abyss_ground_3")
 centered = false
+
+[node name="Underground" type="Sprite2D" parent="."]
+position = Vector2(1300, 0)
+texture = ExtResource("j_underground")
+centered = false
+
+[node name="Parapet" type="StaticBody2D" parent="."]
+position = Vector2(2378, -50)
+collision_mask = 0
+
+[node name="Shape" type="CollisionPolygon2D" parent="Parapet"]
+polygon = PackedVector2Array(-6, -100, 6, -100, 6, 0, -6, 0)
+
+[node name="Drawn" type="Sprite2D" parent="Parapet"]
+position = Vector2(-40, -100)
+texture = ExtResource("j_parapet")
+centered = false
+
+[node name="BeamMark" type="Interactable" parent="Parapet"]
+position = Vector2(-22, -14)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"beam_mark"
+line_id = &"abyss.beam_mark"
+
+[node name="Shape" type="CollisionShape2D" parent="Parapet/BeamMark"]
+shape = SubResource("talisman_shape")
 
 [node name="ReferenceSection" type="Node2D" parent="."]
 
@@ -2255,20 +2270,15 @@ initial_velocity_min = 0.0
 initial_velocity_max = 0.0
 color = Color(0.5, 0.66, 0.64, 0.8)
 
-[node name="Boat" type="Sprite2D" parent="."]
-position = Vector2(40, -43)
-texture = ExtResource("8_boat")
-centered = false
-
 [node name="FishNearRock" type="Sprite2D" parent="."]
 light_mask = 2
-position = Vector2(182, -5)
+position = Vector2(285, -5)
 texture = ExtResource("9_fish")
 centered = false
 
 [node name="FishOnSlope" type="Sprite2D" parent="."]
 light_mask = 2
-position = Vector2(316, -5)
+position = Vector2(486, -5)
 texture = ExtResource("9_fish")
 centered = false
 flip_h = true
@@ -2287,7 +2297,7 @@ line_id = &"shore.boat"
 shape = SubResource("lifeboat_shape")
 
 [node name="FishNearRock" type="Interactable" parent="Props"]
-position = Vector2(189, -3)
+position = Vector2(292, -3)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2373,7 +2383,7 @@ color = Color(0.26, 0.28, 0.29, 1)
 polygon = PackedVector2Array(-16, -16, -9, -19, -6, -14, -13, -11)
 
 [node name="TabletKneel" type="Interactable" parent="Props"]
-position = Vector2(2848, -14)
+position = Vector2(2356, 226)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2399,7 +2409,7 @@ color = Color(0.62, 0.72, 0.72, 1)
 polygon = PackedVector2Array(-7, -9, -7, -12, -3, -12, 0, -18, 3, -21, 7, -22, 8, -18, 5, -15, 2, -13, 0, -9)
 
 [node name="Footprint" type="Interactable" parent="Props"]
-position = Vector2(2600, -14)
+position = Vector2(3180, -14)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2444,19 +2454,8 @@ position = Vector2(0, 20)
 color = Color(0.3, 0.34, 0.38, 1)
 polygon = PackedVector2Array(-2, -20, 2, -20, 2, -16, -2, -16)
 
-[node name="Talisman" type="Interactable" parent="Props"]
-position = Vector2(349, -4)
-collision_layer = 4
-collision_mask = 0
-monitoring = false
-interaction_id = &"talisman"
-line_id = &"shore.talisman"
-
-[node name="Shape" type="CollisionShape2D" parent="Props/Talisman"]
-shape = SubResource("talisman_shape")
-
 [node name="Tentacle" type="Interactable" parent="Props"]
-position = Vector2(588, -6)
+position = Vector2(542, -6)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2483,7 +2482,7 @@ texture = ExtResource("r_crossing_carving")
 centered = false
 
 [node name="Slab" type="Interactable" parent="Props"]
-position = Vector2(2138, -14)
+position = Vector2(2100, -14)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2524,60 +2523,8 @@ visible = false
 color = Color(0.62, 0.72, 0.72, 1)
 polygon = PackedVector2Array(-9.6, -0.8, -4.8, -5.6, 0, -0.8, 4.8, -5.6, 9.6, -0.8, 9.6, 2.8, 4.8, -2, 0, 2.8, -4.8, -2, -9.6, 2.8)
 
-[node name="Relief" type="Interactable" parent="Props"]
-position = Vector2(2908, -14)
-collision_layer = 4
-collision_mask = 0
-monitoring = false
-interaction_id = &"relief"
-line_id = &"abyss.relief"
-
-[node name="Shape" type="CollisionShape2D" parent="Props/Relief"]
-position = Vector2(0, 6)
-shape = SubResource("relief_shape")
-
-[node name="Panel" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.13, 0.155, 0.19, 1)
-polygon = PackedVector2Array(-40, -10, -40, 12, 40, 12, 40, -10)
-
-[node name="Walker1" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.36, 0.42, 0.45, 1)
-polygon = PackedVector2Array(-32.2, 10, -32.2, 1, -33, -1.2, -31.5, -4.2, -28.5, -4.2, -27, -1.2, -27.8, 1, -27.8, 10)
-
-[node name="Walker2" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.36, 0.42, 0.45, 1)
-polygon = PackedVector2Array(-17.2, 10, -17.2, 1, -18, -1.2, -16.5, -4.2, -13.5, -4.2, -12, -1.2, -12.8, 1, -12.8, 10)
-
-[node name="Walker3" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.36, 0.42, 0.45, 1)
-polygon = PackedVector2Array(-2.2, 10, -2.2, 1, -3, -1.2, -1.5, -4.2, 1.5, -4.2, 3, -1.2, 2.2, 1, 2.2, 10)
-
-[node name="Walker4" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.36, 0.42, 0.45, 1)
-polygon = PackedVector2Array(12.8, 10, 12.8, 1, 12, -1.2, 13.5, -4.2, 16.5, -4.2, 18, -1.2, 17.2, 1, 17.2, 10)
-
-[node name="Walker5" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.36, 0.42, 0.45, 1)
-polygon = PackedVector2Array(27.8, 10, 27.8, 1, 27, -1.2, 28.5, -4.2, 31.5, -4.2, 33, -1.2, 32.2, 1, 32.2, 10)
-
-[node name="Sea" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.62, 0.72, 0.72, 1)
-polygon = PackedVector2Array(26, 12, 26, 8, 40, 6, 40, 12)
-
-[node name="Arm" type="Polygon2D" parent="Props/Relief"]
-visible = false
-color = Color(0.62, 0.72, 0.72, 1)
-polygon = PackedVector2Array(34, 7, 35, 2, 33, -3, 35, -7, 38, -8, 37, -5, 36, -2, 38, 2, 37, 7)
-
 [node name="Cairn" type="Interactable" parent="Props"]
-position = Vector2(2960, -56)
+position = Vector2(2966, -56)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2606,6 +2553,17 @@ interaction_id = &"statue"
 line_id = &"canyon.statue"
 
 [node name="Shape" type="CollisionShape2D" parent="Props/Statue"]
+shape = SubResource("prop_shape")
+
+[node name="Kneelers" type="Interactable" parent="Props"]
+position = Vector2(2246, 226)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+interaction_id = &"kneelers"
+line_id = &"abyss.kneelers"
+
+[node name="Shape" type="CollisionShape2D" parent="Props/Kneelers"]
 shape = SubResource("prop_shape")
 
 [node name="Figure" type="Polygon2D" parent="Props/Statue"]
@@ -2649,11 +2607,6 @@ visible = false
 color = Color(0.3, 0.34, 0.38, 1)
 polygon = PackedVector2Array(3852, -6, 3852, -92, 3944, -92, 3944, -6)
 
-[node name="Fragments" type="Sprite2D" parent="Monolith"]
-position = Vector2(3863, -62)
-texture = ExtResource("r_abyss_mural_fragments")
-centered = false
-
 [node name="FragmentWave" type="Polygon2D" parent="Monolith"]
 visible = false
 color = Color(0.36, 0.42, 0.45, 1)
@@ -2683,6 +2636,11 @@ polygon = PackedVector2Array(4225, 0, 4225, -7, 4230, -9, 4232, -17, 4234, -26, 
 position = Vector2(3949, -41)
 texture = ExtResource("r_abyss_statues")
 centered = false
+
+[node name="Panels" parent="Monolith" instance=ExtResource("j_panels")]
+player_path = NodePath("../../Player")
+hud_path = NodePath("../../Hud")
+camera_path = NodePath("../../CameraRig")
 
 [node name="MuralLit" type="Node2D" parent="Monolith"]
 visible = false
@@ -2783,7 +2741,7 @@ stream = ExtResource("a_gate")
 bus = &"Effects"
 
 [node name="Mural" type="Interactable" parent="Monolith"]
-position = Vector2(3898, -16)
+position = Vector2(3832, -16)
 collision_layer = 4
 collision_mask = 0
 monitoring = false
@@ -2791,7 +2749,7 @@ interaction_id = &"mural"
 line_id = &"mural.before"
 
 [node name="Shape" type="CollisionShape2D" parent="Monolith/Mural"]
-shape = SubResource("mural_shape")
+shape = SubResource("fish_shape")
 
 [node name="Puzzle" type="PuzzleController" parent="Monolith"]
 solution = PackedStringArray("glyph_wave", "glyph_kneel", "glyph_eye")
@@ -2958,12 +2916,12 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="ShelfAShape" type="CollisionPolygon2D" parent="Ledges"]
-polygon = PackedVector2Array(2826, -36, 2990, -36, 2990, -28, 2826, -28)
+polygon = PackedVector2Array(2900, -36, 2990, -36, 2990, -28, 2900, -28)
 
 [node name="ShelfA" type="Polygon2D" parent="Ledges"]
 visible = false
 color = Color(0.2, 0.24, 0.28, 1)
-polygon = PackedVector2Array(2826, -36, 2990, -36, 2988, -28, 2828, -28)
+polygon = PackedVector2Array(2900, -36, 2990, -36, 2988, -28, 2902, -28)
 
 [node name="ShelfBShape" type="CollisionPolygon2D" parent="Ledges"]
 polygon = PackedVector2Array(3424, -36, 3570, -36, 3570, -28, 3424, -28)
@@ -2972,39 +2930,6 @@ polygon = PackedVector2Array(3424, -36, 3570, -36, 3570, -28, 3424, -28)
 visible = false
 color = Color(0.2, 0.24, 0.28, 1)
 polygon = PackedVector2Array(3424, -36, 3570, -36, 3568, -28, 3426, -28)
-
-[node name="Crossing" type="AnimatableBody2D" parent="."]
-position = Vector2(2220, 4)
-rotation = 0.53
-collision_layer = 1
-collision_mask = 0
-
-[node name="Shape" type="CollisionPolygon2D" parent="Crossing"]
-polygon = PackedVector2Array(-80, -4, 80, -4, 80, 4, -80, 4)
-
-[node name="Slab" type="Polygon2D" parent="Crossing"]
-visible = false
-color = Color(0.3, 0.34, 0.38, 1)
-polygon = PackedVector2Array(-80, -4, 80, -4, 80, 4, -80, 4)
-
-[node name="Seam" type="Polygon2D" parent="Crossing"]
-visible = false
-color = Color(0.2, 0.24, 0.28, 1)
-polygon = PackedVector2Array(-24, -4, -22, -4, -22, 4, -24, 4)
-
-[node name="Mark" type="Polygon2D" parent="Crossing"]
-visible = false
-color = Color(0.62, 0.72, 0.72, 1)
-polygon = PackedVector2Array(36, -2, 40, -3, 44, -2, 48, -3, 52, -2, 52, -1, 48, -2, 44, -1, 40, -2, 36, -1)
-
-[node name="Drawn" type="Sprite2D" parent="Crossing"]
-position = Vector2(-80, -4)
-texture = ExtResource("r_abyss_slab")
-centered = false
-
-[node name="Sound" type="AudioStreamPlayer2D" parent="Crossing"]
-stream = ExtResource("a_slab")
-bus = &"Effects"
 
 [node name="CrossingLedges" type="StaticBody2D" parent="."]
 
@@ -3053,43 +2978,101 @@ visible = false
 color = Color(0.24, 0.28, 0.32, 1)
 polygon = PackedVector2Array(2078, -58, 2142, -58, 2140, -53, 2112, -50, 2080, -53)
 
-[node name="CrossingStone" type="StaticBody2D" parent="."]
-position = Vector2(2133, -66)
+[node name="LintelLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(2588, 0, 2618, 0, 2618, 1, 2588, 1)
 
-[node name="Shape" type="CollisionShape2D" parent="CrossingStone"]
-shape = SubResource("stone_shape")
+[node name="Lintel" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(2588, 0, 2618, 0, 2616, 4, 2590, 4)
 
-[node name="Art" type="Polygon2D" parent="CrossingStone"]
-visible = false
-color = Color(0.34, 0.37, 0.4, 1)
-polygon = PackedVector2Array(-8, 2, -7, -4, -3, -8, 3, -8, 7, -5, 8, 1, 6, 6, 1, 8, -5, 7)
+[node name="LintelShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(2588, 0, 2618, 0, 2618, 5, 2588, 5)
+one_way_collision = true
 
-[node name="Lit" type="Polygon2D" parent="CrossingStone"]
-visible = false
-color = Color(0.5, 0.55, 0.57, 1)
-polygon = PackedVector2Array(-6, -4, -3, -7, 2, -7, 0, -5, -4, -2)
+[node name="StairDLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(1611, 218, 1641, 218, 1641, 219, 1611, 219)
 
-[node name="Drawn" type="Sprite2D" parent="CrossingStone"]
-position = Vector2(-8, -8)
-texture = ExtResource("r_abyss_stone")
-centered = false
+[node name="StairD" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(1611, 218, 1641, 218, 1639, 222, 1613, 222)
 
-[node name="Push" type="Interactable" parent="CrossingStone"]
-position = Vector2(-19, -15)
-collision_layer = 4
-collision_mask = 0
-monitoring = false
-interaction_id = &"crossing_push"
-prompt = "Push the stone"
-one_shot = true
+[node name="StairDShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(1611, 218, 1641, 218, 1641, 223, 1611, 223)
+one_way_collision = true
 
-[node name="Shape" type="CollisionShape2D" parent="CrossingStone/Push"]
-shape = SubResource("push_shape")
+[node name="StairCLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(1577, 196, 1618, 196, 1618, 197, 1577, 197)
 
-[node name="Pillar" type="Polygon2D" parent="."]
-visible = false
-color = Color(0.16, 0.19, 0.23, 1)
-polygon = PackedVector2Array(2213, 48, 2213, 10, 2216, 7, 2224, 7, 2227, 10, 2227, 48)
+[node name="StairC" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(1577, 196, 1618, 196, 1616, 200, 1579, 200)
+
+[node name="StairCShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(1577, 196, 1618, 196, 1618, 201, 1577, 201)
+one_way_collision = true
+
+[node name="StairBLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(1611, 174, 1641, 174, 1641, 175, 1611, 175)
+
+[node name="StairB" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(1611, 174, 1641, 174, 1639, 178, 1613, 178)
+
+[node name="StairBShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(1611, 174, 1641, 174, 1641, 179, 1611, 179)
+one_way_collision = true
+
+[node name="StairALit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(1577, 152, 1618, 152, 1618, 153, 1577, 153)
+
+[node name="StairA" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(1577, 152, 1618, 152, 1616, 156, 1579, 156)
+
+[node name="StairAShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(1577, 152, 1618, 152, 1618, 157, 1577, 157)
+one_way_collision = true
+
+[node name="ObservationLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(2294, -50, 2332, -50, 2332, -49, 2294, -49)
+
+[node name="Observation" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(2294, -50, 2332, -50, 2330, -46, 2296, -46)
+
+[node name="ObservationShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(2294, -50, 2332, -50, 2332, -45, 2294, -45)
+one_way_collision = true
+
+[node name="PegHighLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(2127, 8, 2141, 8, 2141, 9, 2127, 9)
+
+[node name="PegHigh" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(2127, 8, 2141, 8, 2139, 12, 2129, 12)
+
+[node name="PegHighShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(2127, 8, 2141, 8, 2141, 13, 2127, 13)
+one_way_collision = true
+
+[node name="PegLowLit" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.431, 0.408, 0.392, 1)
+polygon = PackedVector2Array(2127, 28, 2141, 28, 2141, 29, 2127, 29)
+
+[node name="PegLow" type="Polygon2D" parent="CrossingLedges"]
+color = Color(0.31, 0.294, 0.314, 1)
+polygon = PackedVector2Array(2127, 28, 2141, 28, 2139, 32, 2129, 32)
+
+[node name="PegLowShape" type="CollisionPolygon2D" parent="CrossingLedges"]
+polygon = PackedVector2Array(2127, 28, 2141, 28, 2141, 33, 2127, 33)
+one_way_collision = true
 
 [node name="Rockfall" type="StaticBody2D" parent="."]
 visible = false
@@ -3174,12 +3157,6 @@ position = Vector2(-30, -14)
 texture = ExtResource("r_abyss_dust_far")
 centered = false
 
-[node name="Ribs" type="Sprite2D" parent="."]
-light_mask = 2
-position = Vector2(404, -44)
-texture = ExtResource("r_ribs")
-centered = false
-
 [node name="FishByTheBoat" type="Sprite2D" parent="."]
 light_mask = 2
 position = Vector2(118, -5)
@@ -3188,20 +3165,20 @@ centered = false
 
 [node name="FishOnTheRise" type="Sprite2D" parent="."]
 light_mask = 2
-position = Vector2(452, -16)
+position = Vector2(436, 28)
 texture = ExtResource("9_fish")
 centered = false
 flip_h = true
 
 [node name="FishByTheArm" type="Sprite2D" parent="."]
 light_mask = 2
-position = Vector2(612, -5)
+position = Vector2(566, -5)
 texture = ExtResource("9_fish")
 centered = false
 
 [node name="Tentacle" type="Sprite2D" parent="."]
 light_mask = 2
-position = Vector2(546, -26)
+position = Vector2(500, -26)
 texture = ExtResource("r_tentacle")
 centered = false
 
@@ -3220,11 +3197,25 @@ position = Vector2(3838, -10)
 stream = ExtResource("a_rock3")
 bus = &"Effects"
 
-[node name="Talisman" type="Sprite2D" parent="."]
-light_mask = 2
-position = Vector2(342, -9)
-texture = ExtResource("14_talisman")
-centered = false
+[node name="Salvage" parent="." instance=ExtResource("j_salvage")]
+player_path = NodePath("../Player")
+hud_path = NodePath("../Hud")
+camera_path = NodePath("../CameraRig")
+
+[node name="Balance" parent="." instance=ExtResource("j_balance")]
+player_path = NodePath("../Player")
+hud_path = NodePath("../Hud")
+camera_path = NodePath("../CameraRig")
+
+[node name="Temple" parent="." instance=ExtResource("j_temple")]
+player_path = NodePath("../Player")
+hud_path = NodePath("../Hud")
+camera_path = NodePath("../CameraRig")
+
+[node name="Rite" parent="." instance=ExtResource("j_rite")]
+player_path = NodePath("../Player")
+hud_path = NodePath("../Hud")
+camera_path = NodePath("../CameraRig")
 
 [node name="Player" parent="." instance=ExtResource("10_player")]
 position = Vector2(150, -1)
@@ -3235,6 +3226,10 @@ limit_top = -220
 limit_right = 4544
 limit_bottom = 50
 target_path = NodePath("../Player")
+deep_from_y = 50.0
+deep_bottom = 290.0
+dip_zone = Vector2(2030, 2420)
+dip = 50.0
 
 [node name="Warm" type="Node2D" parent="CameraRig"]
 
@@ -3293,7 +3288,7 @@ trigger_id = &"reach_monolith"
 shape = SubResource("enter_abyss_shape")
 
 [node name="Collapse" type="StoryTrigger" parent="Triggers"]
-position = Vector2(3760, -30)
+position = Vector2(1700, -30)
 collision_layer = 8
 collision_mask = 2
 monitorable = false
@@ -3324,7 +3319,7 @@ spent_from_beat = 2
 shape = SubResource("enter_abyss_shape")
 
 [node name="WatcherSight" type="StoryTrigger" parent="Triggers"]
-position = Vector2(2900, -62)
+position = Vector2(2944, -62)
 collision_layer = 8
 collision_mask = 2
 monitorable = false
@@ -3345,8 +3340,18 @@ spent_from_beat = 2
 [node name="Shape" type="CollisionShape2D" parent="Triggers/CanyonSight"]
 shape = SubResource("enter_abyss_shape")
 
+[node name="Hall" type="StoryTrigger" parent="Triggers"]
+position = Vector2(2054, 60)
+collision_layer = 8
+collision_mask = 2
+monitorable = false
+trigger_id = &"hall"
+
+[node name="Shape" type="CollisionShape2D" parent="Triggers/Hall"]
+shape = SubResource("enter_abyss_shape")
+
 [node name="KillPlane" type="StoryTrigger" parent="Triggers"]
-position = Vector2(2700, 130)
+position = Vector2(2700, 460)
 collision_layer = 8
 collision_mask = 2
 monitorable = false
@@ -3368,6 +3373,15 @@ position = Vector2(3660, -1)
 
 [node name="Awakened" type="Marker2D" parent="Checkpoints"]
 position = Vector2(4262, -1)
+
+[node name="Hall" type="Marker2D" parent="Checkpoints"]
+position = Vector2(1996, 129)
+
+[node name="Gallery" type="Marker2D" parent="Checkpoints"]
+position = Vector2(2256, 239)
+
+[node name="Mural" type="Marker2D" parent="Checkpoints"]
+position = Vector2(3968, -1)
 
 [node name="CameraMarks" type="Node2D" parent="."]
 
@@ -3549,13 +3563,6 @@ background_triggers = [NodePath("../Triggers/RitualSight"), NodePath("../Trigger
 monolith_gate_path = NodePath("../Monolith/Gate")
 rockfall_path = NodePath("../Rockfall")
 tide_path = NodePath("../Tide")
-crossing_path = NodePath("../Crossing")
-crossing_trigger_path = NodePath("../CrossingStone/Push")
-crossing_weight_path = NodePath("../CrossingStone")
-crossing_weight_rest = Vector2(-70, -12)
-crossing_sound_path = NodePath("../Crossing/Sound")
-crossing_raised_rotation = 0.53
-crossing_line = &"abyss.crossing"
 breath_path = NodePath("../Player/Breath")
 breath_streams = [ExtResource("a_breath_tired"), null, ExtResource("a_breath_uneasy"), ExtResource("a_breath_uneasy"), null, ExtResource("a_breath_panic"), null]
 idle_speeds = PackedFloat32Array(0.7, 0.9, 1.15, 1.3, 1.0, 1.6, 1.0)
@@ -3566,12 +3573,23 @@ story_triggers = [NodePath("../Triggers/EnterAbyss"), NodePath("../Triggers/Reac
 awakened_visuals = [NodePath("../Monolith/MuralLit")]
 mural_solved_line = &"mural.after"
 ending_scene = ExtResource("13_ending")
+salvage_path = NodePath("../Salvage")
+balance_path = NodePath("../Balance")
+temple_path = NodePath("../Temple")
+rite_path = NodePath("../Rite")
+panels_path = NodePath("../Monolith/Panels")
+parapet_path = NodePath("../Parapet")
+hall_trigger_path = NodePath("../Triggers/Hall")
+waypoint_marks = [NodePath("../Checkpoints/Hall"), NodePath("../Checkpoints/Gallery"), NodePath("../Checkpoints/Mural")]
+tide_max_lead = 280.0
+flee_timeout = 120.0
 
-[connection signal="interacted" from="Monolith/GlyphWave" to="Monolith/Puzzle" method="submit"]
-[connection signal="interacted" from="Monolith/GlyphKneel" to="Monolith/Puzzle" method="submit"]
-[connection signal="interacted" from="Monolith/GlyphEye" to="Monolith/Puzzle" method="submit"]
+[connection signal="interacted" from="Monolith/GlyphWave" to="Monolith/Panels" method="press"]
+[connection signal="interacted" from="Monolith/GlyphKneel" to="Monolith/Panels" method="press"]
+[connection signal="interacted" from="Monolith/GlyphEye" to="Monolith/Panels" method="press"]
 [connection signal="solved" from="Monolith/Puzzle" to="GameDirector" method="on_puzzle_solved"]
 [connection signal="step_accepted" from="Monolith/Puzzle" to="Hud" method="show_caption" unbinds=1 binds=["The stone lights, and holds."]]
 [connection signal="failed" from="Monolith/Puzzle" to="Hud" method="show_caption" binds=["The stones grind and go dark."]]
 [connection signal="step_accepted" from="Monolith/Puzzle" to="Monolith/StoneAccept" method="play" unbinds=1]
 [connection signal="failed" from="Monolith/Puzzle" to="Monolith/StoneReject" method="play"]
+[connection signal="passed" from="Monolith/Panels" to="Monolith/Puzzle" method="submit"]

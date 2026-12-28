@@ -12,6 +12,9 @@ prologue.dry|story|I slept at last. When I woke, the sea had gone.
 shore.boat|optional|My boat lies on bare seabed. The sea has drawn back farther than any tide.
 shore.fish|optional|Dead fish, rotting where the water left them. They have not been dry for long.
 shore.tentacle|optional|An arm, thicker than my leg, its suckers ringed with hooks. A squid's, I told myself. I could not see where it had been cut from.
+shore.spar_back|optional|The pull took the head of it. The spar came back over me, and its foot kicked up out of the mud.
+shore.spar_hoisted|optional|The pull took the foot of it, but upward. It hung there, head down in the cut, and bridged nothing.
+shore.spar_across|optional|The foot dragged back along the ground, and the spar went over and lay across the cut.
 shore.talisman|optional|Something small, half sunk in the mud. An eye, cut above a line of waves. It is heavier than it should be, and someone wore it smooth.
 
 # The cave, and what can be seen from its far end
@@ -25,9 +28,23 @@ abyss.fossil_b|optional|A skull, under the great ribs. The jaw is wider than I a
 abyss.crossing_mark|optional|Cut deep into the rock: a round stone dropped on the raised end of a beam. Then the beam lying level, and a man walking over it.
 abyss.slab|optional|A long slab across the gap, balanced on one stone like the beam of a scale.
 abyss.crossing|story|It struck the raised end, and the slab came down level with a sound I felt in my teeth.
+abyss.beam_falls|optional|The beam went over under the weight of it. The other end stands up out of the hollow.
+abyss.sill_gives|optional|The stone under the beam's end gave a finger's width, and stopped. Something behind the wall moved with it.
+abyss.sill_opens|optional|The stone went down under the weight of both. In the side of the hollow, under the ribs, a mouth has opened.
+abyss.beam_mark|optional|Cut in the parapet: a beam borne down at one end, two stones lying on it, and a mouth open beneath great ribs.
+abyss.drowned_carving|optional|Cut where the water stood: a weight, hung in a well. The water lifts it, and a door goes up.
+abyss.bowl_carving|optional|They kneel with their faces to one another, brass at every wrist. They are not kneeling to the water.
+abyss.counterweight|optional|The weight is rising. Chains run in the wall, and a door goes up at the far end of the hall.
+abyss.kneelers|optional|They come out of the water's way and go down on their knees. The one they kneel to has his back to the sea, and faces them.
+abyss.shadow_misplaced|optional|My shadow lay across the stone, and broke on it. That is not where the place is.
+abyss.shadow_obstructed|optional|I was in the place, but another shadow stood in it with me. Something is in this light's way.
+abyss.shadow_walks_on|optional|It took my shadow. Then my shadow walked on with the rest of them, into the water, and the place was empty.
+abyss.place_taken|optional|It kept my shadow. They have stopped walking.
 abyss.tablet_kneel|optional|A second slab. A figure, bent double. "...and they bowed..."
 abyss.footprint|optional|A print in the mud, still wet at the edges. Webbed. I could lie down inside it.
 abyss.relief|optional|Down here, out of the wind, a long procession cut into the rock. They are all walking toward the water, and something reaches up out of it to meet them.
+abyss.relief_after|optional|They have turned round, every one of them. There is one more than there was, at the end of the line, and it carries a lantern.
+abyss.seal|optional|A stone, set across the way. A man is cut in it, and a groove runs from its foot, back to the carving under the shelf.
 abyss.cairn|optional|Stones stacked with care, looking back the way I came. Someone has sat here, and watched.
 abyss.watcher|story|Upright, on the ridge. I looked again, and there was only the ridge.
 abyss.tablet_eye|optional|A third slab. An open eye. "...and He saw them."
@@ -36,6 +53,9 @@ abyss.tablet_eye|optional|A third slab. An open eye. "...and He saw them."
 canyon.statue|optional|A stone figure on its knees, hands raised, its head all wrong. It is looking at something far larger than I am.
 monolith.first|story|The canyon opens, and then there is only that. I do not know who could have raised it.
 mural.before|optional|Worn carvings, broken by the years. Water, perhaps. A bent shape. Something round. Ruins, and nothing more.
+mural.breaks_at_the_water|optional|A light came along the channel to the first stone, and ran down the wall. The water has no way in.
+mural.breaks_at_the_figures|optional|The light ran through the one who kneels, and spilled at the edge of the next stone.
+mural.breaks_at_the_eye|optional|The light ran through both of them, and spilled before it reached the last.
 mural.after|optional|Lit now, and whole: a vast swimmer rising, one arm wrapped round a standing stone, figures bowing to it, and over it, that eye. Never ruins.
 story.awakened|story|The stones answered. Somewhere behind the rock, something gave way.
 

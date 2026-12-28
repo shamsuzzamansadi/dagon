@@ -12,6 +12,8 @@ namespace dagon::core {
 // Stable progress only: no node references, no positions between checkpoints and no cutscene state.
 struct SaveData {
 	Beat beat = Beat::Shore;
+	// Written only when there is one, so a save without it is the same as every save made before there were any.
+	Waypoint waypoint = Waypoint::None;
 };
 
 enum class SaveStatus {
@@ -34,7 +36,7 @@ std::string serialize_save(const SaveData &p_save);
 const char *checkpoint_id(Beat p_beat);
 
 // What the main menu says about Continue. An Awakened save stays after the ending, and resumes before it.
-std::string continue_note(Beat p_beat);
+std::string continue_note(Beat p_beat, Waypoint p_waypoint = Waypoint::None);
 std::string unusable_save_note(SaveStatus p_status);
 
 } // namespace dagon::core

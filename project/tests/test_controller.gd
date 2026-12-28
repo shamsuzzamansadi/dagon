@@ -226,10 +226,18 @@ func test_examine_works_with_a_controller_at_the_boat_and_the_fish(h) -> void:
 		var skip: String = LAYOUTS[controller_name]["prompt"].replace("Examine", "Skip line")
 		h.check(_prompt(h).text == skip, "%s: during the boat's line the prompt reads '%s'" % [controller_name, _prompt(h).text])
 
+		# Over the rock to the fish, the stick held and the south button hopping where he is stopped.
 		_stick(h, 1.0)
-		await h.steps(22)
+		for i in 300:
+			if _player(h).global_position.x >= 280.0:
+				break
+			if _player(h).is_on_wall() and _player(h).is_on_floor():
+				h.send(h.pad_event(JOY_BUTTON_A, true))
+				await h.steps(12)
+				h.send(h.pad_event(JOY_BUTTON_A, false))
+			await h.steps(1)
 		_stick(h, 0.0)
-		await h.steps(5)
+		await h.steps(8)
 		h.check(_prompt(h).text == LAYOUTS[controller_name]["prompt"], "%s: at the fish the prompt reads '%s'" % [controller_name, _prompt(h).text])
 		await h.wait_until(fish.is_available, 30, "the fish to be available")
 		await h.tap_pad(JOY_BUTTON_X)

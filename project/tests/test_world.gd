@@ -4,13 +4,28 @@ extends RefCounted
 const WORLD := "res://scenes/level/shore.tscn"
 const TITLE := "res://scenes/ui/title.tscn"
 const WITNESS_X := 4420.0
-const COLLAPSE_X := 3760.0
+const COLLAPSE_X := 1700.0
 const GATE_X := 4300.0
 const WALL_X := 4520.0
 const ART_END_X := 640.0
 const AWAKENED_BEAT := 3
 ## The font's drawable characters decide what can be written, so all text is checked against it.
-const TEXT_NODES := ["Props/Lifeboat", "Props/FishNearRock", "Props/Talisman", "Props/CaveCarving", "Props/FossilA", "Props/FossilB", "Props/TabletWave", "Props/TabletKneel", "Props/TabletEye", "Props/Footprint", "Props/Relief", "Props/Cairn", "Props/Statue", "Monolith/Mural"]
+const TEXT_NODES := ["Props/Lifeboat", "Props/FishNearRock", "Salvage/Brass", "Props/CaveCarving", "Props/FossilA", "Props/FossilB", "Props/TabletWave", "Props/TabletKneel", "Props/TabletEye", "Props/Footprint", "Rite/Relief", "Props/Kneelers", "Props/CrossingMark", "Props/Slab", "Props/Cairn", "Props/Statue", "Monolith/Mural"]
+
+
+## The route player, in a world loaded by itself with no session round it.
+class Flight extends "res://tests/route_player.gd":
+	var level: Node
+
+	func _init(harness, loaded: Node) -> void:
+		super(harness)
+		level = loaded
+
+	func world() -> Node:
+		return level
+
+	func director() -> Node:
+		return level.get_node("GameDirector")
 
 
 func _world(h, beat := 0) -> Node2D:
@@ -42,15 +57,25 @@ func _walk(h, player: CharacterBody2D, key: Key, reached: Callable, max_steps: i
 	return false
 
 
+## Everything open, from the first beach to the ledge and all the way back: through the temple going out, and up on its lift
+## coming home.
 func test_the_whole_level_can_be_walked_in_both_directions_with_nothing_but_keys(h) -> void:
 	var world := await _world(h, AWAKENED_BEAT)
 	var player: CharacterBody2D = world.get_node("Player")
 	player.teleport(Vector2(40, -2))
 	await h.landed_on_floor(player)
-	var right: bool = await _walk(h, player, KEY_D, func() -> bool: return player.global_position.x > WITNESS_X - 30.0, 6000)
-	h.check(right, "stuck going right at x=%.1f" % player.global_position.x)
-	var left: bool = await _walk(h, player, KEY_A, func() -> bool: return player.global_position.x < 40.0, 6000)
-	h.check(left, "stuck going left at x=%.1f" % player.global_position.x)
+	for leg in [[KEY_D, 2160.0, 6000], [KEY_A, 2000.0, 900], [KEY_A, 1626.0, 900], [KEY_A, 1592.0, 200], [KEY_D, WITNESS_X - 30.0, 4000]]:
+		var going_right: bool = leg[0] == KEY_D
+		var there: bool = await _walk(h, player, leg[0], func() -> bool: return player.global_position.x > leg[1] if going_right else player.global_position.x < leg[1], leg[2])
+		h.check(there, "stuck going out toward x=%.0f at %s" % [leg[1], player.global_position])
+		await h.steps(30)
+	h.check(await _walk(h, player, KEY_A, func() -> bool: return player.global_position.x < 2316.0, 4000), "stuck coming back toward the lift at %s" % player.global_position)
+	await h.steps(10)
+	h.check(player.global_position.y > 200.0, "the way back did not lead down to the lift: %s" % player.global_position)
+	await h.tap_key(KEY_E)
+	await h.wait_until(func() -> bool: return player.global_position.y < 1.0 and player.is_on_floor(), 900, "the lift to bring him up")
+	# Down into the hollow and out of it by the pegs, or over the beam: either way he is home.
+	h.check(await _walk(h, player, KEY_A, func() -> bool: return player.global_position.x < 40.0, 6000), "stuck coming home at %s" % player.global_position)
 
 
 func test_the_gate_blocks_the_way_until_the_puzzle_is_solved(h) -> void:
@@ -116,41 +141,35 @@ func test_the_way_right_ends_in_a_solid_wall_the_player_presses_against(h) -> vo
 	h.check(world.get_node("Triggers/Witness").global_position.x < WALL_X, "the Witness trigger is behind the wall")
 
 
-## Running left from the Witness reaches the collapse point in 8 to 10 seconds, by the GDD, on open ground.
-func test_running_left_from_the_witness_reaches_collapse_in_eight_to_ten_seconds(h) -> void:
-	var world := await _world(h, AWAKENED_BEAT)
-	var player: CharacterBody2D = world.get_node("Player")
-	var director: Node = world.get_node("GameDirector")
-	# The route itself, measured before the story can end it.
-	world.get_node("Triggers/Collapse").enabled = false
-	await h.stand_at(player, Vector2(WITNESS_X - 30.0, -2))
-	h.check(director.get_beat() == AWAKENED_BEAT, "the walk moved the story to %d" % director.get_beat())
-	await h.stand_at(player, Vector2(WITNESS_X, -2))
-	if director.is_cinematic_active():
-		await h.wait_until(func() -> bool: return not director.is_cinematic_active(), 900, "the reveal to finish")
-	await h.steps(4)
-	var frames := 0
-	h.send(h.key_event(KEY_A, true))
-	# Hopping only on meeting each rock, as someone seeing it late would.
-	while player.global_position.x > COLLAPSE_X and frames < 1000:
-		if player.is_on_wall() and player.is_on_floor():
-			h.send(h.key_event(KEY_SPACE, true))
-			await h.steps(10)
-			h.send(h.key_event(KEY_SPACE, false))
-			frames += 10
-		await h.steps(1)
-		frames += 1
-	h.send(h.key_event(KEY_A, false))
-	var seconds := frames / 60.0
-	h.check(seconds >= 8.0 and seconds <= 10.0, "the run took %.2f seconds" % seconds)
-	h.check(seconds < director.flee_timeout, "the run is longer than the flee's %.1f seconds" % director.flee_timeout)
+## How long each way home takes with keys alone and nothing going wrong, and that the sea behind him allows it with room
+## to spare: whichever way he picks, and even if he stops for a while on it.
+func test_either_way_home_from_the_witness_can_be_run_before_the_sea(h) -> void:
+	for high in [false, true]:
+		var world := await _world(h, AWAKENED_BEAT)
+		var director: Node = world.get_node("GameDirector")
+		var player: CharacterBody2D = world.get_node("Player")
+		var at_end := [-1.0, 0.0]
+		director.beat_changed.connect(func(beat: int) -> void:
+			if beat == 6:
+				at_end[0] = director.get_flee_elapsed()
+				at_end[1] = player.global_position.x)
+		await h.stand_at(player, Vector2(WITNESS_X, -2))
+		await h.wait_until(func() -> bool: return director.is_cinematic_active(), 20, "the reveal to start")
+		director.finalize_cinematic(director.get_generation())
+		await h.steps(4)
+		var route = Flight.new(h, world)
+		await route.flee_left(high)
+		h.check(at_end[0] > 30.0 and at_end[0] < 60.0, "the %s way home took %.1f s" % ["high" if high else "low", at_end[0]])
+		h.check(absf(at_end[1] - COLLAPSE_X) < 20.0, "the %s way home ended at x=%.1f" % ["high" if high else "low", at_end[1]])
+		h.check(at_end[0] < director.flee_timeout, "the run is longer than the flee's %.1f seconds" % director.flee_timeout)
+		await h.unload_fixture()
 
 
 ## The sea ends the flee now. The timeout is only the bounded guard behind it (D73).
 func test_the_flee_fallback_is_long_enough_never_to_end_a_flee_first(h) -> void:
 	var world := await _world(h)
 	var director: Node = world.get_node("GameDirector")
-	h.check_near(director.flee_timeout, 30.0, 0.0, "the fallback")
+	h.check_near(director.flee_timeout, 120.0, 0.0, "the fallback")
 	# Even standing still, the sea arrives long before the fallback.
 	var standing_caught: float = director.tide_delay + (director.tide_start_x - 4426.0) / director.tide_speed
 	h.check(standing_caught < director.flee_timeout / 4.0, "the sea takes %.1f s to reach a sailor who stands still" % standing_caught)
@@ -163,7 +182,7 @@ func test_the_kill_plane_catches_a_fall_at_each_act(h) -> void:
 	world.get_node("GameDirector").player_respawned.connect(func() -> void: respawns[0] += 1)
 	var count := 0
 	for x in [40.0, 1000.0, 2163.0, 3000.0, 3900.0, 4500.0]:
-		player.teleport(Vector2(x, 100))
+		player.teleport(Vector2(x, 446))
 		await h.steps(30)
 		count += 1
 		h.check(respawns[0] == count, "a fall at x=%.0f gave %d respawns in total" % [x, respawns[0]])
@@ -173,7 +192,7 @@ func test_the_kill_plane_catches_a_fall_at_each_act(h) -> void:
 func test_everything_the_director_needs_is_wired(h) -> void:
 	var world := await _world(h)
 	var director: Node = world.get_node("GameDirector")
-	for property in ["player_path", "hud_path", "kill_plane_path", "camera_rig_path", "atmosphere_path", "cinematics_path", "monolith_gate_path", "puzzle_path", "mural_path"]:
+	for property in ["player_path", "hud_path", "kill_plane_path", "camera_rig_path", "atmosphere_path", "cinematics_path", "monolith_gate_path", "puzzle_path", "mural_path", "salvage_path", "balance_path", "temple_path", "rite_path", "panels_path", "hall_trigger_path", "parapet_path"]:
 		h.check(director.get_node_or_null(director.get(property)) != null, "%s does not resolve" % property)
 	h.check(director.ending_scene != null, "no ending scene")
 	h.check(director.mural_solved_line == &"mural.after", "the second mural line is %s" % director.mural_solved_line)
@@ -196,10 +215,12 @@ func test_everything_the_director_needs_is_wired(h) -> void:
 	var puzzle: Node = world.get_node("Monolith/Puzzle")
 	for stone_name in ["GlyphWave", "GlyphKneel", "GlyphEye"]:
 		var stone: Node = world.get_node("Monolith/" + stone_name)
-		h.check(stone.interacted.is_connected(puzzle.submit), "%s is not connected to the puzzle" % stone_name)
+		h.check(stone.interacted.is_connected(world.get_node("Monolith/Panels").press), "%s does not ask the image first" % stone_name)
+		h.check(not stone.interacted.is_connected(puzzle.submit), "%s reaches the puzzle past the image" % stone_name)
 		h.check(puzzle.solution.has(String(stone.interaction_id)), "%s is not in the solution" % stone_name)
 		h.check(stone.caption.is_empty(), "%s has its own caption, which would hide the feedback" % stone_name)
 		h.check(not stone.one_shot, "%s is one-shot" % stone_name)
+	h.check(world.get_node("Monolith/Panels").passed.is_connected(puzzle.submit), "the image passes nothing on to the puzzle")
 	h.check(puzzle.solved.is_connected(director.on_puzzle_solved), "the puzzle is not connected to the director")
 	h.check(puzzle.indicators.size() == 3 and puzzle.stones.size() == 3, "the puzzle has %d indicators and %d stones" % [puzzle.indicators.size(), puzzle.stones.size()])
 
@@ -242,12 +263,11 @@ func test_nothing_in_a_clip_is_left_out_of_the_acts_and_the_acts_are_in_order(h)
 		world.get_node("Props/FossilA").global_position.x,
 		world.get_node("Props/TabletWave").global_position.x,
 		world.get_node("Props/FossilB").global_position.x,
-		world.get_node("Props/Footprint").global_position.x,
 		world.get_node("Props/TabletKneel").global_position.x,
+		world.get_node("Props/Footprint").global_position.x,
 		world.get_node("Props/TabletEye").global_position.x,
 		world.get_node("Triggers/ReachMonolith").global_position.x,
 		world.get_node("Checkpoints/Monolith").global_position.x,
-		world.get_node("Triggers/Collapse").global_position.x,
 		world.get_node("Monolith/Mural").global_position.x,
 		world.get_node("Monolith/GlyphKneel").global_position.x,
 		world.get_node("Checkpoints/Awakened").global_position.x,
@@ -258,6 +278,9 @@ func test_nothing_in_a_clip_is_left_out_of_the_acts_and_the_acts_are_in_order(h)
 	sorted.sort()
 	h.check(along == sorted, "out of order along the walk: %s" % str(along))
 	h.check(along[0] > ART_END_X, "the story starts inside the Shore's art")
+	# The flight ends back past everything he solved, short of where the sea first drew his eye.
+	var collapse: float = world.get_node("Triggers/Collapse").global_position.x
+	h.check(collapse < world.get_node("Props/CrossingMark").global_position.x and collapse > world.get_node("Props/TabletWave").global_position.x, "the flight ends at %.0f" % collapse)
 
 
 ## The kill plane is the one thing under the whole level, however far a camera can see.

@@ -5,7 +5,7 @@ extends SceneTree
 
 const STONES := [&"glyph_wave", &"glyph_kneel", &"glyph_eye"]
 const WITNESS_X := 4420.0
-const COLLAPSE_X := 3760.0
+const COLLAPSE_X := 1700.0
 
 
 func _initialize() -> void:

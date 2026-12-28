@@ -95,3 +95,20 @@ Outside the repository and outside `/tmp`.
 ## Next concrete action
 
 **The submission is complete** (2026-11-30, [record](evidence/m7/jam-submission-2026-11-30.md)). **Open, as the owner asked: the two first-time playtests and the listening check.** Measure each recording as it arrives ([measurement](m7/playtest-kit/measurement.md)), and bring any progression blocker or line the owner could not understand to the owner, with its timestamp and the smallest proposed fix. `v0.2.0-alpha.2` is the submitted build; a `v0.2.0-alpha.3` needs the owner's acceptance and explicit approval to publish (D135). Also open: a download from itch.io verified on both systems by a person (the roadmap's M7 exit gate), the Ubuntu native run, frame times on the owner's machines, Continue after a relaunch, controllers, and any Mac.
+
+## The expanded route · 2026-12-28
+
+The owner tested the single encounter (D136) and requested a full expansion. The six sections on `post-jam/abyss` build on `8171193` and lead from New Game to the ending (D137 to D142, [GDD](gdd.md) §4, [architecture](architecture.md) under “The stages”). The jam submission remains unchanged.
+
+The owner played the expanded route and liked the new mechanics. They knew the final symbols from development and questioned whether a new player could infer the order. The recording review covered visuals and code. The recording had no audio track. The results below come from the pre-commit working tree based on `8171193`.
+
+**The build for the owner:** `build/playable-journey/game/` (git-ignored), with solutions in `build/playable-journey/SPOILERS-solutions.md`. Do not rebuild into it while the owner is playing; export elsewhere. The experiment's build and source are kept in `build/playable-missing-pilgrim/` and `build/snapshots/`.
+
+- **Exported game, played by script with real keys, on a private display:** new game directly, new game reading everything, waiting out the sea, and Continue after the ending all reach the ending, the credits and the menu. So does the exploring run, which also reads all three tablets and takes both shelves.
+- **Times after the prologue to the first ending card, by a script that knows every solution:** directly 197 s, reading all it is offered 311 s, exploring 347 s. The last release was 118 s and 229 s. **They say nothing about how long a first-time player takes.** The 12 to 17 minutes the brief aims at is unmeasured.
+- **Tests:** 151 unit tests; 471 integration tests on the exported pack; `check_art.py` without problems. `run_godot_checks.sh` and `export_check.sh linux` pass in full.
+- **Someone who does not think does not get through:** scripted players who only walk and press each prompt once, or again and again, solved nothing in 3 to 15 minutes of game time. Pressing at random solved the water in 2 to 3 minutes in both of its runs, the image in about 7 in one of three, the spar in 13 in one of two, and nothing else.
+- **A crash, in Godot and not in the game:** headless runs at more than a hundred times real speed on an overloaded machine sometimes crash in the audio thread (5 in about 70). A bare project with no DAGON code, playing sounds on 24 `AudioStreamPlayer2D`s, crashes at the same address. Most likely the mixer reads a sound's bus details as the main thread frees them two frames later. It has not been seen at real speed. If a test run ends with signal 6 or 11, run it again before looking further.
+- **Temporary:** every picture in `project/assets/journey/`. New sounds are existing ones used again. New lines are written but not voiced. `abyss_walker.png` and `abyss_sailor.png` are left from the experiment and used by nothing.
+- **Not verified:** whether the puzzles can be understood, are fair or are enjoyable; sound by ear; controllers; Windows, macOS, Clang, MSVC and CI.
+- **Next** — Check whether a first-time player can explain the stone order without help. Review the panel feedback, the two-stone crossing clue and optional captions during the escape before finishing art, sound and voice.
