@@ -51,8 +51,9 @@ ACCEPTANCE_INPUTS = (
 )
 NOT_COVERED = ("project/tests/",)  # The export check fails if these reach a build.
 
-# The jam milestones use numbered prereleases. The owner selected one unnumbered
-# post-jam alpha. Keep the existing rules for every other version, including rehearsals.
+# Each label has one base version, so a stable or 1.0 version cannot be expressed. A correction takes the next
+# number, as a published version is never replaced. A rehearsal uses .0, which can never be published.
+# The one exception is the unnumbered post-jam alpha the owner chose (D143): that exact version, under the same gates.
 POST_JAM_ALPHA = "v0.2.1-alpha"
 LABELS = {"pre-alpha": "0.1.0", "alpha": "0.2.0", "rc": "0.3.0"}
 VERSION = re.compile(r"^v(?P<base>\d+\.\d+\.\d+)-(?P<label>[a-z-]+)\.(?P<number>[1-9]\d*)$")
@@ -678,7 +679,7 @@ def prepare(args):
             str(acceptance.get("scope", "")),
             "",
             f"- Build tested: {acceptance.get('build', '')}",
-            f"- Record: `{acceptance.get('record', '')}` in the release workflow checkout",
+            f"- Record: `{acceptance.get('record', '')}` in the repository, at the commit that prepared this release",
             "- This build's fingerprint matches the one accepted, so the acceptance applies to it.",
             "",
         ]

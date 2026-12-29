@@ -34,7 +34,8 @@
     }
   },
   "known_limitations": [
-    "Some new artwork is temporary. New interactions reuse existing sounds. The new lines are text only, so keep subtitles on for the clues.",
+    "An alpha: the art and the sound are not final. Every sound is synthesized, and the narration is an AI-generated voice (see `CREDITS.md` in the package).",
+    "All of the new artwork is temporary. New interactions reuse existing sounds. The new lines are text only, so keep subtitles on for the clues.",
     "The beam carving can be misleading. The final symbols can be easy to miss, and some optional captions appear during the escape.",
     "A shutdown warning occurred intermittently in automated testing. Accelerated headless runs under load have also encountered an audio crash. The crash has not been observed during real-time play."
   ],
