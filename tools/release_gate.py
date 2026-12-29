@@ -53,6 +53,8 @@ NOT_COVERED = ("project/tests/",)  # The export check fails if these reach a bui
 
 # Each label has one base version, so a stable or 1.0 version cannot be expressed. A correction takes the next
 # number, as a published version is never replaced. A rehearsal uses .0, which can never be published.
+# D143 continues the alpha count on a new base for this one post-jam release.
+POST_JAM_ALPHA = "v0.2.1-alpha.3"
 LABELS = {"pre-alpha": "0.1.0", "alpha": "0.2.0", "rc": "0.3.0"}
 VERSION = re.compile(r"^v(?P<base>\d+\.\d+\.\d+)-(?P<label>[a-z-]+)\.(?P<number>[1-9]\d*)$")
 
@@ -117,7 +119,7 @@ def version_problems(version):
     label = match.group("label")
     if label not in LABELS:
         return [f"'{label}' is not an authorized label: {', '.join(LABELS)}"]
-    if match.group("base") != LABELS[label]:
+    if match.group("base") != LABELS[label] and version != POST_JAM_ALPHA:
         return [f"a {label} build is version {LABELS[label]}, not {match.group('base')}"]
     return []
 
@@ -673,7 +675,7 @@ def prepare(args):
             str(acceptance.get("scope", "")),
             "",
             f"- Build tested: {acceptance.get('build', '')}",
-            f"- Record: `{acceptance.get('record', '')}` in this version's source",
+            f"- Record: `{acceptance.get('record', '')}` in the repository, at the commit that prepared this release",
             "- This build's fingerprint matches the one accepted, so the acceptance applies to it.",
             "",
         ]

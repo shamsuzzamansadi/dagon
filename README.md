@@ -8,7 +8,9 @@ A short 2D horror game. A shipwrecked sailor wakes beside his boat on a stretch 
 
 ## Download
 
-Every release is on the **[Releases page](https://github.com/shamsuzzamansadi/dagon/releases)**. All are prereleases. The latest is **[`v0.2.0-alpha.2`](https://github.com/shamsuzzamansadi/dagon/releases/tag/v0.2.0-alpha.2)**:
+Check the **[Releases page](https://github.com/shamsuzzamansadi/dagon/releases)** for the expanded post-jam alpha (`v0.2.1-alpha.3`). Choose **New Game** to play all six encounters, starting at the wreck. Keep subtitles on for the new clues.
+
+The original Game Off 2026 downloads are for **[`v0.2.0-alpha.2`](https://github.com/shamsuzzamansadi/dagon/releases/tag/v0.2.0-alpha.2)**:
 
 | System | File |
 |---|---|
@@ -22,7 +24,7 @@ Each release also has `SHA256SUMS.txt`, to check a download (`sha256sum -c SHA25
 
 **Windows.** Extract the whole zip, keeping its files together, and run `dagon.exe`. The game is not code-signed, so Windows may say it protected your PC: choose **More info**, then **Run anyway**.
 
-**Linux.**
+**Linux.** Use the name of the archive you downloaded. For the Game Off build, run
 
 ```sh
 tar xzf dagon-v0.2.0-alpha.2-linux-x86_64.tar.gz
@@ -53,8 +55,8 @@ Other controllers use the same buttons by position. The prompts name the buttons
 
 ## Where it stands
 
-- **The latest release is M6's game,** the sixth of seven milestones, stabilization: a fullscreen setting, fixes to what the game shows, and the first Mac build. M7 prepares the jam submission ([roadmap](docs/roadmap.md)).
-- **Checked by people so far:** the owner has played the latest release's Windows package on their own desktop. **Not yet checked by people:** play by first-time players, and how long a first playthrough takes; whether the reveal's dialogue can be made out by ear; physical Xbox and PlayStation controllers; the owner's Linux laptop; any Mac. The Mac build has been checked only by CI, headless, on a GitHub-hosted Apple Silicon Mac. The release notes list what each release has not been tested for.
+- The post-jam route adds rigging at the wreck, a counterweight, water channels, a shadow puzzle, a broken mural and a changed escape. Three new checkpoints support the longer journey.
+- The owner played the expanded route on Linux. First-time play length, the clarity of the final clues, physical controllers and human play on macOS remain open. See the release notes for platform details.
 - **Sound:** every sound is synthesized, and the narration is an AI-generated voice ([CREDITS.md](CREDITS.md)).
 
 The current state, in detail, is in [docs/handoff.md](docs/handoff.md); how releases are made and checked is in [docs/release.md](docs/release.md).
