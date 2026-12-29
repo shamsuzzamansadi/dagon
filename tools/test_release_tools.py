@@ -283,7 +283,7 @@ class GateTests(unittest.TestCase):
         self.blocked("principal_audio_heard is missing")
 
     def test_post_jam_alpha_does_not_authorize_other_versions(self):
-        for version in ("v0.2.1", "v0.2.0-alpha", "v0.2.1-alpha", "v0.2.1-alpha.0", "v0.2.1-alpha.1", "v0.2.1-alpha.2", "v0.2.1-alpha.4", "v0.2.1-alpha.30", "v0.2.1-rc.3", "v0.2.2-alpha.3", "v1.0.0-alpha.3"):
+        for version in ("v0.2.1", "v0.2.0-alpha", "v0.2.1-alpha", "v0.2.1-alpha3", "v0.2.1-alpha.0", "v0.2.1-alpha.1", "v0.2.1-alpha.2", "v0.2.1-alpha.4", "v0.2.1-alpha.30", "v0.2.1-rc", "v0.2.1-rc.3", "v0.2.2-alpha", "v0.2.2-alpha.3", "v1.0.0-alpha", "v1.0.0-alpha.3"):
             self.assertTrue(release_gate.version_problems(version), version)
 
     def test_a_pre_alpha_record_cannot_pass_as_alpha(self):

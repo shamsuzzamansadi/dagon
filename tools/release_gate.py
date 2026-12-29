@@ -53,7 +53,7 @@ NOT_COVERED = ("project/tests/",)  # The export check fails if these reach a bui
 
 # Each label has one base version, so a stable or 1.0 version cannot be expressed. A correction takes the next
 # number, as a published version is never replaced. A rehearsal uses .0, which can never be published.
-# The one exception is the post-jam alpha the owner chose (D143): that exact version, under the same gates.
+# D143 continues the alpha count on a new base for this one post-jam release.
 POST_JAM_ALPHA = "v0.2.1-alpha.3"
 LABELS = {"pre-alpha": "0.1.0", "alpha": "0.2.0", "rc": "0.3.0"}
 VERSION = re.compile(r"^v(?P<base>\d+\.\d+\.\d+)-(?P<label>[a-z-]+)\.(?P<number>[1-9]\d*)$")
@@ -113,15 +113,13 @@ LABEL_MEANING = {
 
 
 def version_problems(version):
-    if version == POST_JAM_ALPHA:
-        return []
     match = VERSION.match(version or "")
     if not match:
         return [f"'{version}' is not a prerelease version of the form vX.Y.Z-label.N"]
     label = match.group("label")
     if label not in LABELS:
         return [f"'{label}' is not an authorized label: {', '.join(LABELS)}"]
-    if match.group("base") != LABELS[label]:
+    if match.group("base") != LABELS[label] and version != POST_JAM_ALPHA:
         return [f"a {label} build is version {LABELS[label]}, not {match.group('base')}"]
     return []
 
