@@ -1,5 +1,5 @@
 {
-  "version": "v0.2.1-alpha",
+  "version": "v0.2.1-alpha.3",
   "milestone": "the post-jam expansion",
   "state": "publish",
   "source": {
@@ -14,23 +14,23 @@
   "summary": "## Six encounters beneath the tide\n\nThe sea has gone. A line from your wreck hangs over a gully. Where you secure it changes how the timber falls. That first decision sets the tone for a much longer journey across the exposed seabed.\n\n- Rig a crossing at the wreck and balance a beam among the ribs of a skeleton.\n- Divert water through a buried temple and discover what your shadow can do in a procession of pilgrims.\n- Restore a broken mural at the Monolith and find your way back as the tide returns.\n\n**Returning players** can choose New Game to see the whole route. Older saves still load. Three additional checkpoints let you resume closer to the puzzles you reached.\n\nThis post-jam update leaves the original Game Off 2026 entry at `v0.2.0-alpha.2`.",
   "owner_acceptance": {
     "status": "accepted",
-    "record": "docs/evidence/post-jam/v0.2.1-alpha.md",
+    "record": "docs/evidence/post-jam/v0.2.1-alpha.3.md",
     "build": "Local Linux build of the expanded route from PR #16. The merged game sources and project match the development version. The CI archives were built separately.",
     "fingerprint": "sha256:c05290c33745f0eb49061f809061c4ce7f1c6200c3170d7ac9f5000eca43d535",
-    "scope": "The owner tested the expanded game and approved v0.2.1-alpha on 29 December 2026. A question remains about how readily a new player can interpret the final symbols."
+    "scope": "The owner tested the expanded game and approved v0.2.1-alpha.3 on 29 December 2026. A question remains about how readily a new player can interpret the final symbols."
   },
   "criteria": {
     "playable_start_to_end": {
       "status": "met",
-      "evidence": "docs/evidence/post-jam/v0.2.1-alpha.md"
+      "evidence": "docs/evidence/post-jam/v0.2.1-alpha.3.md"
     },
     "principal_gameplay_connected": {
       "status": "met",
-      "evidence": "docs/evidence/post-jam/v0.2.1-alpha.md"
+      "evidence": "docs/evidence/post-jam/v0.2.1-alpha.3.md"
     },
     "principal_audio_heard": {
       "status": "met",
-      "evidence": "docs/evidence/post-jam/v0.2.1-alpha.md"
+      "evidence": "docs/evidence/post-jam/v0.2.1-alpha.3.md"
     }
   },
   "known_limitations": [

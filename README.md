@@ -8,7 +8,7 @@ A short 2D horror game. A shipwrecked sailor wakes beside his boat on a stretch 
 
 ## Download
 
-Check the **[Releases page](https://github.com/shamsuzzamansadi/dagon/releases)** for the expanded post-jam alpha (`v0.2.1-alpha`). Choose **New Game** to play all six encounters, starting at the wreck. Keep subtitles on for the new clues.
+Check the **[Releases page](https://github.com/shamsuzzamansadi/dagon/releases)** for the expanded post-jam alpha (`v0.2.1-alpha.3`). Choose **New Game** to play all six encounters, starting at the wreck. Keep subtitles on for the new clues.
 
 The original Game Off 2026 downloads are for **[`v0.2.0-alpha.2`](https://github.com/shamsuzzamansadi/dagon/releases/tag/v0.2.0-alpha.2)**:
 
