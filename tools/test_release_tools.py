@@ -274,7 +274,7 @@ class GateTests(unittest.TestCase):
                 Path(self.repo.root, f"release/{version}.json").unlink()
 
     def test_post_jam_alpha_keeps_all_alpha_gates(self):
-        version = "v0.2.1-alpha"
+        version = "v0.2.1-alpha.3"
         self.assertEqual(release_gate.label_of(version), "alpha")
         record = self.repo.save(self.repo.good_record(version))
         self.assertEqual(self.repo.evaluate()[0]["publish"], "true")
@@ -283,7 +283,7 @@ class GateTests(unittest.TestCase):
         self.blocked("principal_audio_heard is missing")
 
     def test_post_jam_alpha_does_not_authorize_other_versions(self):
-        for version in ("v0.2.1", "v0.2.0-alpha", "v0.2.1-alpha.0", "v0.2.1-alpha.1", "v0.2.1-rc", "v0.2.2-alpha", "v1.0.0-alpha"):
+        for version in ("v0.2.1", "v0.2.0-alpha", "v0.2.1-alpha", "v0.2.1-alpha3", "v0.2.1-alpha.0", "v0.2.1-alpha.1", "v0.2.1-alpha.2", "v0.2.1-alpha.4", "v0.2.1-rc", "v0.2.2-alpha", "v1.0.0-alpha"):
             self.assertTrue(release_gate.version_problems(version), version)
 
     def test_a_pre_alpha_record_cannot_pass_as_alpha(self):
@@ -822,7 +822,7 @@ class PrepareTests(unittest.TestCase):
                 self.assertIn(none, notes)
 
     def test_post_jam_alpha_prepares_all_three_packages(self):
-        version = "v0.2.1-alpha"
+        version = "v0.2.1-alpha.3"
         record = self.repo.good_record(version)
         record["platforms"] = ["linux", "windows", "macos"]
         self.record.write_text(json.dumps(record), encoding="utf-8")
