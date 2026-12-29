@@ -51,8 +51,9 @@ ACCEPTANCE_INPUTS = (
 )
 NOT_COVERED = ("project/tests/",)  # The export check fails if these reach a build.
 
-# Each label has one base version, so a stable or 1.0 version cannot be expressed. A correction takes the next
-# number, as a published version is never replaced. A rehearsal uses .0, which can never be published.
+# The jam milestones use numbered prereleases. The owner selected one unnumbered
+# post-jam alpha. Keep the existing rules for every other version, including rehearsals.
+POST_JAM_ALPHA = "v0.2.1-alpha"
 LABELS = {"pre-alpha": "0.1.0", "alpha": "0.2.0", "rc": "0.3.0"}
 VERSION = re.compile(r"^v(?P<base>\d+\.\d+\.\d+)-(?P<label>[a-z-]+)\.(?P<number>[1-9]\d*)$")
 
@@ -111,6 +112,8 @@ LABEL_MEANING = {
 
 
 def version_problems(version):
+    if version == POST_JAM_ALPHA:
+        return []
     match = VERSION.match(version or "")
     if not match:
         return [f"'{version}' is not a prerelease version of the form vX.Y.Z-label.N"]
@@ -124,6 +127,8 @@ def version_problems(version):
 
 def label_of(version):
     """The label of any prerelease-shaped version, including a rehearsal's .0, which version_problems refuses."""
+    if version == POST_JAM_ALPHA:
+        return "alpha"
     match = re.match(r"^v\d+\.\d+\.\d+-([a-z-]+)\.\d+$", version or "")
     return match.group(1) if match and match.group(1) in LABELS else None
 
@@ -673,7 +678,7 @@ def prepare(args):
             str(acceptance.get("scope", "")),
             "",
             f"- Build tested: {acceptance.get('build', '')}",
-            f"- Record: `{acceptance.get('record', '')}` in this version's source",
+            f"- Record: `{acceptance.get('record', '')}` in the release workflow checkout",
             "- This build's fingerprint matches the one accepted, so the acceptance applies to it.",
             "",
         ]

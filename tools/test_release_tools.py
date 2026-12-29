@@ -273,6 +273,19 @@ class GateTests(unittest.TestCase):
                 write(self.repo.root, f"release/{version}.json", "{}")
                 Path(self.repo.root, f"release/{version}.json").unlink()
 
+    def test_post_jam_alpha_keeps_all_alpha_gates(self):
+        version = "v0.2.1-alpha"
+        self.assertEqual(release_gate.label_of(version), "alpha")
+        record = self.repo.save(self.repo.good_record(version))
+        self.assertEqual(self.repo.evaluate()[0]["publish"], "true")
+        del record["criteria"]["principal_audio_heard"]
+        self.repo.save(record)
+        self.blocked("principal_audio_heard is missing")
+
+    def test_post_jam_alpha_does_not_authorize_other_versions(self):
+        for version in ("v0.2.1", "v0.2.0-alpha", "v0.2.1-alpha.0", "v0.2.1-alpha.1", "v0.2.1-rc", "v0.2.2-alpha", "v1.0.0-alpha"):
+            self.assertTrue(release_gate.version_problems(version), version)
+
     def test_a_pre_alpha_record_cannot_pass_as_alpha(self):
         record = self.repo.good_record()
         record["version"] = "v0.2.0-alpha.1"
@@ -807,6 +820,21 @@ class PrepareTests(unittest.TestCase):
                 self.assertNotIn(claim, notes)
                 self.assertNotIn("Keyboard on Windows.", notes)
                 self.assertIn(none, notes)
+
+    def test_post_jam_alpha_prepares_all_three_packages(self):
+        version = "v0.2.1-alpha"
+        record = self.repo.good_record(version)
+        record["platforms"] = ["linux", "windows", "macos"]
+        self.record.write_text(json.dumps(record), encoding="utf-8")
+        for package in (self.root / "packages").iterdir():
+            package.rename(package.with_name(package.name.replace(PRE_ALPHA, version)))
+        self.add_mac(version)
+        prepared = self.prepare()
+        self.assertIn(version, (prepared / "TITLE.txt").read_text(encoding="utf-8"))
+        self.assertIn("alpha prerelease", (prepared / "RELEASE_NOTES.md").read_text(encoding="utf-8"))
+        sums = (prepared / "SHA256SUMS.txt").read_text(encoding="utf-8")
+        for suffix in release_gate.PACKAGES.values():
+            self.assertIn(f"dagon-{version}-{suffix}", sums)
 
     def test_the_rehearsal_record_can_be_prepared(self):
         self.record.write_text(Path(__file__).with_name("release_rehearsal.json").read_text(encoding="utf-8"), encoding="utf-8")

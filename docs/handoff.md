@@ -114,3 +114,7 @@ The owner played the expanded route and liked the new mechanics. They knew the f
 - **Open, a failure at exit on CI:** the push run's Linux job passed all 471 integration tests, then reported "2 resources still in use at exit". The same commit passed in the pull request's run. It did not come back in 11 complete local runs under load, or in over 300 shorter ones. The cause is not known. If it returns, run the suite with `--verbose` to name the resources.
 - **Not verified:** whether the puzzles can be understood, are fair or are enjoyable to someone new; sound by ear; controllers; the new parts on Windows.
 - **Next** — Check whether a first-time player can explain the stone order without help. Review the panel feedback, the two-stone crossing clue and optional captions during the escape before finishing art, sound and voice.
+
+## Post-jam prerelease request · 2026-12-29
+
+PR #16 merged as `2a7ec72`. Its [main CI run](https://github.com/shamsuzzamansadi/dagon/actions/runs/52322197153) succeeded. The owner [accepted the expanded game](evidence/post-jam/v0.2.1-alpha.md) and requested `v0.2.1-alpha`. The [release record](../release/v0.2.1-alpha.json) selects that run's Linux, Windows and Apple Silicon exports. Publication requires the release PR and the main workflow. Verify the tag, three downloads, checksums and provenance before recording publication. Leave the Game Off submission unchanged.
